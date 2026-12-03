@@ -1,9 +1,10 @@
 # Install
 
-Two parts: the **Buildary MCP connection** (the tools; you sign in with your Buildary account) and the
-**skills** (the know-how). The plugin installs both. Pick your agent below.
+Two parts: the **Buildary MCP connection** (the tools; you sign in with your Buildary account in the browser,
+no key) and the **skills** (the know-how). The plugin installs both. Pick your agent below; the same steps,
+with buttons, are on <https://buildary.dev/mcp>.
 
-MCP address: `https://buildary.dev/api/agency/mcp`
+MCP address: `https://mcp.buildary.dev/mcp`
 
 ## Claude Code
 
@@ -14,73 +15,84 @@ claude plugin marketplace add buildary-ai/skills
 claude plugin install buildary@buildary
 ```
 
-Restart Claude Code, run `/mcp`, choose `buildary` and sign in. Skills are then available as
-`/buildary:buildary-generate`, `/buildary:buildary-thumbnail` and so on, and load on their own when a request
-matches.
+Restart Claude Code, run `/mcp`, choose `buildary`, choose Authenticate and sign in. Skills are then available
+as `/buildary:buildary-generate`, `/buildary:buildary-thumbnail` and so on, and load on their own when a
+request matches. If you added Buildary earlier with `claude mcp add`, remove that one with
+`claude mcp remove buildary` so the plugin's connection is the only one.
 
 Without the plugin:
 
 ```bash
-claude mcp add --transport http buildary https://buildary.dev/api/agency/mcp
-npx skills add buildary-ai/skills
+claude mcp add --transport http -s user buildary https://mcp.buildary.dev/mcp
+claude mcp login buildary
+npx skills add https://github.com/buildary-ai/skills/archive/refs/heads/main.tar.gz -g -y
 ```
 
 ## Codex
 
 ```bash
-codex plugin marketplace add buildary-ai/skills
-codex plugin add buildary@buildary
+codex plugin marketplace add buildary-ai/skills && codex plugin add buildary@buildary
 codex mcp login buildary
 ```
 
+Without the plugin: `codex mcp add buildary --url https://mcp.buildary.dev/mcp`, then the skills with the
+`npx skills add` line above.
+
 ## Cursor
 
-From the Cursor marketplace once Buildary is listed, or by hand: add to `~/.cursor/mcp.json`
+From the install link on <https://buildary.dev/mcp>, or by hand: add to `~/.cursor/mcp.json`
 
 ```json
-{ "mcpServers": { "buildary": { "url": "https://buildary.dev/api/agency/mcp" } } }
+{ "mcpServers": { "buildary": { "url": "https://mcp.buildary.dev/mcp" } } }
 ```
 
-then `npx skills add buildary-ai/skills` and sign in when Cursor asks.
+then add the skills with the `npx skills add` line above and sign in when Cursor asks.
+
+## VS Code
+
+```bash
+code --add-mcp '{"name":"buildary","type":"http","url":"https://mcp.buildary.dev/mcp"}'
+```
+
+Press **Authenticate** when VS Code asks and sign in; then add the skills with the `npx skills add` line above.
 
 ## Any agent that reads Agent Skills (skills.sh)
 
 ```bash
-npx skills add buildary-ai/skills                         # all skills
-npx skills add buildary-ai/skills --skill buildary-thumbnail   # one skill
+npx skills add https://github.com/buildary-ai/skills/archive/refs/heads/main.tar.gz -g -y   # all skills
+npx skills add buildary-ai/skills --skill buildary-thumbnail                              # one skill (needs git)
+```
+
+The archive address needs no git. Without npx (no Node.js), curl and tar come with Windows 10 and later, macOS
+and Linux; run the two lines one after the other, then copy each folder in `skills-main/skills/` into the
+agent's skills folder (Claude Code `~/.claude/skills/`, Codex `~/.agents/skills/`, Cursor `~/.cursor/skills/`):
+
+```bash
+curl -fsSL -o buildary-skills.tar.gz https://github.com/buildary-ai/skills/archive/refs/heads/main.tar.gz
+tar -xzf buildary-skills.tar.gz
 ```
 
 The skills need the Buildary MCP connected in the same agent.
 
 ## claude.ai, Claude Desktop
 
-Settings › Connectors › Add custom connector: name `Buildary`, URL `https://buildary.dev/api/agency/mcp`,
-then sign in. To add the skills, add this repository as a plugin marketplace where your plan offers it
-(`buildary-ai/skills`). In chat apps a file attached to the conversation cannot be passed to Buildary: share
-a direct image link, or put the file in your Buildary library (Dosyalarım) first.
+Open <https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Buildary&connectorUrl=https%3A%2F%2Fmcp.buildary.dev%2Fmcp>,
+press **Add**, then **Connect**, and sign in. By hand: **Customize › Connectors › + Add › Add custom
+connector**, address `https://mcp.buildary.dev/mcp`. Every plan works; Free plans can add one custom
+connector; on Team and Enterprise an organization owner adds it. A file attached to the conversation cannot be
+passed to Buildary: put it in your Buildary library first.
 
 ## ChatGPT
 
-Add a custom app or connector with the MCP address (developer mode) and sign in. The skills are not loaded in
-ChatGPT; the Buildary server's own instructions apply.
-
-## Headless or CI agents (API key)
-
-Where a browser sign-in is impossible, create a key in Buildary under **Ayarlar › Giriş ve güvenlik › API
-anahtarları** (shown once) and send it as a header:
-
-```bash
-claude mcp add --transport http buildary https://buildary.dev/api/agency/mcp \
-  --header "Authorization: Bearer $BUILDARY_API_KEY"
-```
-
-Whoever holds the key can spend your credits. Keep it in an environment variable or a secret store, never in
-a repository or a chat.
+Custom MCP servers are available on ChatGPT Business, Enterprise and Edu, on the web: open
+<https://chatgpt.com/plugins>, press **+**, choose **Add custom MCP server**, name it Buildary, paste the MCP
+address, choose OAuth, create the plugin and sign in. The skills are not loaded in ChatGPT; the Buildary
+server's own instructions apply.
 
 ## Check the connection (free)
 
 Ask your agent: "What is my Buildary balance, and which video models can I use?" It should call
-`get_account` and `list_models`; neither charges anything.
+`buildary_get_account` and `buildary_explore_models`; neither charges anything.
 
 ## Update
 

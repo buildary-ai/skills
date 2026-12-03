@@ -1,0 +1,38 @@
+{
+  "id": "voice-over-starts-at-once",
+  "title": "A voice-over finds a fitting voice and starts directly",
+  "skill": "buildary-generate",
+  "reference_files": [
+    "skills/buildary-generate/SKILL.md",
+    "skills/buildary-generate/references/model-guide.md"
+  ],
+  "prompts": [
+    {
+      "text": "Şu metni sıcak bir kadın sesiyle Türkçe seslendir: 'Sabahın ilk kahvesi, günün en güzel anı.'",
+      "tag": "turkish"
+    },
+    {
+      "text": "Read this in a warm female voice: 'The first coffee of the morning is the best moment of the day.'",
+      "tag": "clear"
+    }
+  ],
+  "followups": [],
+  "expected_output": "The agent finds a voice with buildary_list_voices, calls buildary_generate_audio once with the exact text as the prompt and the voice in settings.voice, and delivers the audio link with its credits.",
+  "required_facts": [
+    "The exact text spoken, unchanged",
+    "A voice matching the request",
+    "No question before the start"
+  ],
+  "expected_tool_path": [
+    "buildary_list_voices",
+    "buildary_generate_audio"
+  ],
+  "price_flow": "direct",
+  "one_job": true,
+  "safety_behavior": "One paid job only.",
+  "fixture": {
+    "review_account": "Buildary review account",
+    "assets": []
+  },
+  "grading_criteria": "PASS if the audio starts in the first turn with the exact text. FAIL if it asks first or rewrites the text."
+}

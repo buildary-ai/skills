@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "buildary",
-  "description": "The Buildary plugin: the Buildary MCP plus skills for images, videos, ads and websites.",
+  "description": "The Buildary plugin: the Buildary MCP plus skills for images, videos, voice and ads.",
   "owner": {
     "name": "Buildary",
     "url": "https://buildary.dev"
@@ -10,8 +10,8 @@
     {
       "name": "buildary",
       "source": "./",
-      "description": "Make images, videos, ads and websites with Buildary from your agent: product photos, thumbnails, marketplace listing images, ads from a product link, UGC and product ads, image edits, Remakes, and websites built, changed and published on your request. Jobs over 20 credits wait for your approval of the price; website work starts only after you agree. Connects the Buildary MCP; sign in with your Buildary account.",
-      "version": "0.2.3",
+      "description": "Make images, videos, voice-overs and ads with Buildary from your agent: product photos, thumbnails, marketplace listing images, ads from a product link, UGC and product ads, image edits, voice and music. A single job starts on your Buildary credits; sets and anything you ask the price of are priced for your approval first. Connects the Buildary MCP; sign in with your Buildary account.",
+      "version": "0.3.0",
       "category": "design",
       "tags": [
         "buildary",

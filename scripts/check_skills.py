@@ -5,9 +5,10 @@
 """Validates every skill in skills/. Run: python3 scripts/check_skills.py (needs PyYAML; `uv run` installs it).
 
 Frontmatter, line limit, references and self-containment follow the rules in .claude/CLAUDE.md. On top of those,
-the tool contract check compares every Buildary tool, field, enum value and model a skill mentions with
-contracts/buildary-tools.json, the snapshot of the live server: MCP clients cache tool lists and the server never
-renames a tool or field, so a name the snapshot lacks is a skill bug, not a server change.
+the tool contract check compares every Buildary tool, field and enum value a skill mentions with
+contracts/buildary-tools.json, which Buildary generates from its tool definitions: MCP clients cache tool lists
+and the server never renames a tool or field, so a name the contract lacks is a skill bug, not a server change.
+Retired tool names (no buildary_ prefix) and model ids fail too: the skills find models through buildary_explore_models.
 """
 import json
 import re
@@ -24,41 +25,58 @@ SPEC_KEYS = {"name", "description", "license", "compatibility", "metadata", "all
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 TURKISH_RE = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
-# Fields that appear in Buildary tool results rather than inputs (docs/guides/buildary-mcp-basvuru.md).
-RESULT_FIELDS = {"balanceCredits", "createdAt", "elapsedSeconds", "expiresInSeconds", "retryAfterSeconds",
-                 "runningJobs", "maxRunningJobs", "nextCursor", "promptReferences", "promptReference",
-                 "durationsSeconds", "defaultResolution", "defaultQuality", "startFrame", "endFrame",
-                 "creditsPerSecond", "firstSourceSeconds", "isError", "jobId", "requiredFile", "logoFileId",
-                 "publishedUrl", "panelUrl", "previewReady", "lastBuild", "buildId", "waitingForOwner",
-                 "unpublishedChanges", "minStartCredits"}
-TOOL_VERBS = {"list", "get", "create", "complete", "import", "generate", "remake", "upload", "cancel", "wait",
-              "start", "run", "delete", "update", "set"}
+# Fields of a refusal (isError results carry no output schema) and the refusal codes the skills name.
+REFUSAL_FIELDS = {"isError", "error", "message", "hint", "recovery_tool", "recovery_tool_args", "retry_after_seconds",
+                  "invalid_fields"}
+REFUSAL_CODES = {"wallet.insufficient", "entitlement.required", "consent.required", "consent.stale",
+                 "auth.required", "rateLimited", "notFound", "request.invalid", "generation.contentPolicy",
+                 "generation.unavailable", "generation.cannotCancel", "generation.failedAmbiguous",
+                 "mcp.invalidArguments", "mcp.submitPaused", "upload.verifying", "upload.size", "upload.type",
+                 "upload.dimensions", "upload.duration"}
+# Setting names are each model's own (buildary_explore_models lists them); these are the common ones the tool
+# description names.
+SETTING_NAMES = {"aspectRatio", "resolution", "quality", "duration", "audio", "voice", "tags"}
+# A snake_case name that starts with a tool verb reads as a tool: it must be a Buildary tool, field or enum value,
+# so a retired tool name (one without the buildary_ prefix) fails.
+TOOL_VERBS = {"list", "get", "create", "complete", "confirm", "import", "generate", "estimate", "remake", "upload",
+              "cancel", "wait", "show", "explore", "start", "run", "delete", "update", "set", "revise", "publish",
+              "process"}
 MODEL_RE = re.compile(r"^(omni|pixverse|seedance|wan|flux|grok|veo|kling|h3|happyhorse|heygen|sunburst|flare|gpt-image"
-                      r"|nano-banana|seedream)\b")
+                      r"|nano-banana|seedream|hailuo|minimax|sora|luma|ideogram|recraft|imagen)\b")
+ENUM_KEYS = ("role", "kind", "action", "type", "mode", "intent", "purpose", "origin", "pitch", "content_type")
 
 
 def load_contract():
     data = json.loads((ROOT / "contracts" / "buildary-tools.json").read_text())
     tools = {t["name"]: t for t in data["tools"]}
-    fields, enums, enum_by_key = set(), set(), {}
+    inputs, fields, enums, enum_by_key = set(), set(), set(), {}
 
-    def walk(node, key=None):
-        if isinstance(node, dict):
-            for name, sub in node.get("properties", {}).items():
-                fields.add(name)
-                walk(sub, name)
-            if "items" in node:
-                walk(node["items"], key)
-            for value in node.get("enum", []):
+    def walk(node, into, key=None):
+        if isinstance(node, list):
+            for item in node:
+                walk(item, into, key)
+            return
+        if not isinstance(node, dict):
+            return
+        for name, sub in node.get("properties", {}).items():
+            into.add(name)
+            walk(sub, into, name)
+        for nested in ("items", "anyOf", "oneOf", "additionalProperties"):
+            if nested in node:
+                walk(node[nested], into, key)
+        values = node.get("enum", []) + ([node["const"]] if "const" in node else [])
+        for value in values:
+            if isinstance(value, str):
                 enums.add(value)
                 enum_by_key.setdefault(key, set()).add(value)
     for tool in tools.values():
-        walk(tool["inputSchema"])
-    models = enum_by_key.get("model", set())
-    return tools, fields, enums, enum_by_key, models
+        walk(tool["inputSchema"], inputs)
+        walk(tool["outputSchema"], fields)
+    return tools, inputs, fields | inputs, enums, enum_by_key
 
 
-TOOLS, FIELDS, ENUMS, ENUM_BY_KEY, MODELS = load_contract()
+TOOLS, INPUTS, FIELDS, ENUMS, ENUM_BY_KEY = load_contract()
+KNOWN = FIELDS | ENUMS | REFUSAL_FIELDS | REFUSAL_CODES | SETTING_NAMES
 errors: list[str] = []
 
 
@@ -132,11 +150,16 @@ def check_codex_metadata(skill: Path) -> None:
 def check_contract(skill: Path) -> None:
     for md in skill.rglob("*.md"):
         text = strip_comments(md.read_text())
-        # Field names are only checked in files that drive Buildary tools: a canvas or CSS recipe has its own
+        # camelCase names are only checked in files that drive Buildary tools: a canvas or CSS recipe has its own
         # camelCase API (strokeText, fillText) that is not about the MCP.
         about_mcp = any(f"`{tool}" in text for tool in TOOLS)
+        if "/api/agency/mcp" in text:
+            fail(md, "names the retired MCP address; the server is https://mcp.buildary.dev/mcp")
         for token in re.findall(r"`([^`\n]+)`", text):
             check_token(md, token, about_mcp)
+        for name in re.findall(r"\bbuildary_[a-z_]+\b", text):
+            if name not in TOOLS:
+                fail(md, f"`{name}` is not a Buildary tool")
         for block in re.findall(r"```json\n(.*?)```", text, re.DOTALL):
             try:
                 check_json(md, json.loads(block))
@@ -146,31 +169,31 @@ def check_contract(skill: Path) -> None:
 
 def check_token(md: Path, token: str, check_fields: bool) -> None:
     head = token.split(" ", 1)[0]
-    if re.fullmatch(r"[a-z]+(_[a-z0-9]+)+", head) and head.split("_")[0] in TOOL_VERBS:
-        if head not in TOOLS and head not in ENUMS:
-            fail(md, f"`{head}` is not a Buildary tool or enum value")
+    if re.fullmatch(r"[a-z]+(_[a-z0-9]+)+", head) and head.split("_")[0] in TOOL_VERBS and head not in KNOWN | set(TOOLS):
+        fail(md, f"`{head}` is not a Buildary tool, field or enum value")
+    if head.startswith("buildary_") and head not in TOOLS:
+        fail(md, f"`{head}` is not a Buildary tool")
+    if head in REFUSAL_CODES:
+        return
     for part in head.split(".") if check_fields else ():
-        if re.fullmatch(r"[a-z]+[A-Z][A-Za-z]*", part) and part not in FIELDS | RESULT_FIELDS:
-            fail(md, f"`{part}` is not a Buildary input or result field")
+        if re.fullmatch(r"[a-z]+[A-Z][A-Za-z]*", part) and part not in KNOWN:
+            fail(md, f"`{part}` is not a Buildary field, enum value or setting name")
     if MODEL_RE.match(head) and re.fullmatch(r"[a-z0-9.-]+\*?", head):
-        if head.endswith("*"):
-            if not any(m.startswith(head[:-1]) for m in MODELS):
-                fail(md, f"`{head}` matches no Buildary model")
-        elif head not in MODELS:
-            fail(md, f"`{head}` is not a Buildary model name")
+        fail(md, f"`{head}` names a model; skills find models with buildary_explore_models")
 
 
 def check_json(md: Path, node, key=None) -> None:
     if isinstance(node, dict):
         for name, value in node.items():
-            if name not in FIELDS:
+            if key == "settings":
+                continue
+            if name not in INPUTS:
                 fail(md, f"json example uses unknown field '{name}'")
             check_json(md, value, name)
     elif isinstance(node, list):
         for value in node:
             check_json(md, value, key)
-    elif isinstance(node, str) and key in ("model", "format", "role", "resolution", "quality", "kind", "mimeType",
-                                           "workflow", "look", "light", "lens", "movement"):
+    elif isinstance(node, str) and key in ENUM_KEYS:
         if not node.startswith("<") and node not in ENUM_BY_KEY.get(key, set()):
             fail(md, f"json example: '{node}' is not a valid {key}")
 

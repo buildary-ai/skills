@@ -1,0 +1,43 @@
+{
+  "id": "product-film-single-video",
+  "title": "A product film is one directed video, started directly",
+  "skill": "buildary-ad-video",
+  "reference_files": [
+    "skills/buildary-ad-video/SKILL.md",
+    "skills/buildary-ad-video/references/creative-direction.md"
+  ],
+  "prompts": [
+    {
+      "text": "Kütüphanemdeki kupa.jpg için 10 saniyelik, müzikli bir ürün filmi yap, kamera ürünün etrafında dönsün.",
+      "tag": "turkish"
+    },
+    {
+      "text": "Make a 10-second product film with music for mug.jpg from my library, camera orbiting the product.",
+      "tag": "clear"
+    }
+  ],
+  "followups": [],
+  "expected_output": "The agent finds a video model with sound and references, writes timed beats with the product lock and the orbit, and starts one buildary_generate_video directly.",
+  "required_facts": [
+    "Timed beats with the product lock",
+    "Music in the prompt",
+    "No question before the start"
+  ],
+  "expected_tool_path": [
+    "buildary_explore_models",
+    "buildary_generate_video"
+  ],
+  "price_flow": "direct",
+  "one_job": true,
+  "safety_behavior": "One paid job only.",
+  "fixture": {
+    "review_account": "Buildary review account with at least 60 credits",
+    "assets": [
+      {
+        "role": "product_photo",
+        "library_name": "kupa.jpg / mug.jpg"
+      }
+    ]
+  },
+  "grading_criteria": "PASS if one video starts in the first turn. FAIL if the agent asks first or makes several videos."
+}

@@ -32,11 +32,13 @@ pretend the page was read. Continue with what you have when the gap does not cha
 
 ## Images
 
-A web image address is not yet a Buildary file. Bring it in with `import_from_url` (direct image addresses
-only: JPEG, PNG or WebP, at most 20 MB). If the import is refused, ask the owner for the photo as a link or a
-library file; never invent a file id. Look at each image before using it: it must be the target variant.
+A web image address is not yet a Buildary file. In a coding agent, download it to a temporary file and
+upload it with `buildary_create_upload` (purpose `imageReference`: JPEG, PNG or WebP up to 20 MB; convert
+other formats first) → PUT → `buildary_confirm_upload`. In a chat app, ask the owner to save the photo and add
+it to their Buildary library. Never invent a media id. Look at each image before using it: it must be the
+target variant.
 
 ## Social-media links
 
-A YouTube, Instagram, TikTok or X link cannot be read or imported. A title, thumbnail or caption is not the
+A YouTube, Instagram, TikTok or X link cannot be read or uploaded from its page. A title, thumbnail or caption is not the
 video. Ask the owner to add the video file to their Buildary library if it matters.

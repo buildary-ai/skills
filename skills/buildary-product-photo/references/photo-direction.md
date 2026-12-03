@@ -1,8 +1,8 @@
 # Photo direction for styled product images
 
-Use for the modes without a workflow: `hero_banner`, `ad_creative`, `social_carousel` and styled
-`closeup_with_person` or `restyle`. Workflow modes get their photography from the server.
-`marketplace_main` and plain catalog shots keep their own rules in `mode-recipes.md`.
+Use for every styled mode: `lifestyle_scene`, `conceptual_product`, `food_photo`, `hero_banner`,
+`ad_creative`, `social_carousel` and styled `closeup_with_person` or `restyle`. `marketplace_main` and plain
+catalog shots keep their own rules in `mode-recipes.md`.
 
 **The owner's request outranks this page.** A named colour, mood ("moody", "playful", "cosy"), season,
 setting or reference image is a constraint. Use the defaults below only for axes the owner left open.
@@ -83,7 +83,7 @@ the physical fact that would produce it.
 - Spa clichés: orchid stems, folded towels, stacked river stones, rose petals, gold foil on black.
 - Evenly spaced identical rows, mirrored pairs, timid crops that keep every object whole.
 - Real brand names or trade dress on anything the owner does not own.
-- Headline text, price flashes or badges inside a photograph (that is `ad_creative`, with `exactText`).
+- Headline text, price flashes or badges inside a photograph (that is `ad_creative`).
 - Malformed hands: check every hand in every output.
 
 ## Final check

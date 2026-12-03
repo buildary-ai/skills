@@ -6,74 +6,65 @@ in this repository.
 
 ## What this is
 
-Skills that drive the Buildary MCP server (`https://buildary.dev/api/agency/mcp`), packaged as one plugin for
-Claude Code, Codex, Cursor and Agent Plugins hosts, and installable one by one with `npx skills add`.
+Skills that drive the Buildary MCP server (`https://mcp.buildary.dev/mcp`, 19 `buildary_*` tools), packaged as
+one plugin for Claude Code, Codex, Cursor and Agent Plugins hosts, and installable one by one with
+`npx skills add`.
 
 ```
-buildary-generate          core: models, prompts, files, start → get_job, workflows, get_brand, list_jobs, spending
-buildary-thumbnail         self-contained; generate_image on the cover workflow at 4K, revise_job tweaks
-buildary-product-photo     self-contained; image workflows (product, lifestyle, macro, conceptual, food, interior)
-buildary-image-edit        self-contained; revise_job retouch, lock-first generate_image for own photos
-buildary-ugc-ad            self-contained; one complete generate_video with native speech
-buildary-ad-video          self-contained; generate_film (cinema, product-film) or directed generate_video clips
-buildary-product-link-ad   self-contained; the agent reads the page, import_from_url, then image, film or video
+buildary-generate          core: models, prompts, files, uploads, image/video/audio, jobs, spending
+buildary-thumbnail         self-contained; 4K buildary_generate_image with face and logo references, edit tweaks
+buildary-product-photo     self-contained; mode recipes on buildary_generate_image with the product as reference
+buildary-image-edit        self-contained; lock-first edits on an edit-mode image model
+buildary-ugc-ad            self-contained; one complete buildary_generate_video with native speech
+buildary-ad-video          self-contained; directed buildary_generate_video spots and hook variants
+buildary-product-link-ad   self-contained; the agent reads the page, uploads the photos, then image or video
 buildary-marketplace-cards self-contained; listing sets under sourced Trendyol, Hepsiburada, Amazon TR rules
-buildary-website           self-contained; list_sites/get_site, start_site and revise_site after agreement, publish_site
 ```
 
 ## The server is the contract
 
-- Use only tools, input fields, enum values and model names the live server lists. `contracts/buildary-tools.json`
-  is the snapshot; `scripts/check_skills.py` fails on anything a skill mentions that the snapshot lacks.
-- After a server change, refresh the snapshot (`python3 scripts/snapshot_tools.py`, key from the environment)
-  and fix the skills in the same change.
+- Use only tools, input fields, enum values and result fields the server publishes.
+  `contracts/buildary-tools.json` is generated from the server's tool definitions (Buildary's
+  `scripts/mcp/skills-contract.ts`, whose test fails when the definitions drift from the copy it emits);
+  `scripts/check_skills.py` fails on anything a skill mentions that the contract lacks, and on any retired
+  tool name.
+- After a server change, regenerate the contract from the Buildary repository and fix the skills in the same
+  change. The same script's `--scan <this checkout>` fails on an unknown or retired tool name, the retired
+  endpoint, or a supplier or rival name.
 - The server never renames or removes a tool, field or enum value (clients cache tool lists). A name missing from
-  the snapshot is a skill bug.
-- Never write a skill against a tool that does not exist yet. Planned tools go in the README's "Coming" section.
-- Model choices in `model-guide.md` are a starting map; `list_models` is the source of truth at run time, and
-  every skill tells the agent to check it.
+  the contract is a skill bug.
+- Never write a skill against a tool that does not exist yet. A capability the tools lack is said plainly and
+  recorded with `buildary_get_more_tools`.
+- Skills name no model ids: the catalog differs per account and changes. They find models with
+  `buildary_explore_models` filters (`kind`, `mode`, `audio`, `resolution`, `tier`) and pass setting names as
+  its `get` lists them.
 
 ## Money rules every skill carries
 
 Each skill states them itself (skills install alone), in its own words but with the same meaning:
 
-1. A single job starts directly: new `requestId`, no `quotedCredits`, no `quote` first, no question. The server
-   starts it at or under 20 credits.
-2. Over 20 credits the server answers `quote_required` with `credits`: tell the owner that price once; after a
-   yes, resend with the same settings, the same `requestId` and `quotedCredits` = `credits`.
-3. Several jobs for one request: `quote` each first, tell the owner the total once, start after a yes with each
-   job's `quotedCredits`; ask again only if the total would rise. `quote` is also the answer when the owner asks a price.
-4. A timeout is retried with the same `requestId`; a new `requestId` only for a deliberate new paid attempt.
-5. Report the credits the start result and `get_job` show for the job.
-6. Never put a URL in a prompt: the server reads it as a video reference and the job fails after its credits
-   were held.
-7. The host's per-call permission prompt for a spending tool is its own safety net, not the price approval.
+1. One generate call starts one paid job; the server has no confirmation step and no idempotency key.
+2. A single job the user asked for starts directly: no estimate first, no question.
+3. When the user asks the price, or the request is several jobs: `buildary_estimate_cost` each (free), tell the
+   total and the balance once, start after a yes; ask again only if the total would rise.
+4. Never call a generate tool to check on a job; follow it with `buildary_wait_for_jobs` (or end the turn when a
+   card shows it).
+5. A call that timed out may have started: `buildary_list_jobs` before trying again.
+6. A refusal whose `recovery_tool` is `buildary_show_plans`: call it with `recovery_tool_args` and relay its
+   `reply` as written. Never quote prices from memory.
+7. Report the credits the job shows (`credits.charged`); a failed job's credits come back.
+8. Never put a link in a prompt; files go in `media`.
+9. The host's per-call permission prompt is its own safety net, not the price approval.
 
-Changing any of these needs the founder's decision and a matching server change. Marketplace rules in
-`buildary-marketplace-cards` come only from the marketplaces' own seller documentation, each with its source.
-
-## Website rules (`buildary-website`)
-
-Site work has no price: it is charged by use until the work ends or the credits run out (ADR 382). So the money
-rules above do not apply to `start_site` and `revise_site`; instead (ADR 430):
-
-1. Every build or change goes first without `pricingVersion`; the server answers `site_confirmation_required`
-   with the owner's sentence, `minStartCredits` and the balance. The agent relays them and asks once; after a
-   yes it resends with the same `requestId` and that `pricingVersion`. Each new build or change asks again.
-2. Never quote or estimate a price for site work.
-3. `publish_site` only on the owner's explicit request after they saw the preview (`panelUrl`), with
-   `confirmedDraft` = `draft.identity` from `get_site`. A publish refusal's `message` (reason and fix link) is
-   relayed as it is.
-4. No business facts, prices or reviews the owner did not give.
-
-"Produce first" rule 2(b) covers the agreement question; it is the one question of a site build or change.
+Changing any of these needs the founder's decision. Marketplace rules in `buildary-marketplace-cards` come only
+from the marketplaces' own seller documentation, each with its source.
 
 ## Produce first: rules every skill carries
 
-1. Make it by default: the agent chooses model, format, workflow, length and directions and starts. No menus.
-2. At most one question, only for (a) a missing required input, (b) a price approval (`quote_required` or a
-   set's total, in one message), or (c) for a film, two very different readings with a costly wrong guess.
-3. Brand: never asked. `get_brand` is used silently when `ready`, skipped otherwise; the owner's own brand wins.
+1. Make it by default: the agent chooses model, format, length and direction and starts. No menus.
+2. At most one question, only for (a) a missing required input or (b) a price approval (a set's total, or a
+   price the user asked for, in one message).
+3. Brand: never asked; a brand name, colours or logo only when the user gave them.
 4. Improved prompts and scripts are used without approval; "exactly my text" keeps it untouched; one sentence
    after the start says what changed.
 5. After delivery, one plain line naming 2-3 possible changes, as a statement, without tool or setting names.
@@ -88,10 +79,10 @@ the skill triggers; every line costs latency and tokens.
 The test: if removing a section from `SKILL.md` would NOT break the agent's ability to decide what to do next,
 it belongs in `references/`.
 
-- **Stays in SKILL.md:** frontmatter, the stage flow, decision tables (model, mode, form), the money rules, UX
-  rules that apply on every turn, short pointers to `references/`.
-- **Moves to references/:** prompt galleries, long checklists, per-model notes, error tables, anything needed once
-  after the path is chosen.
+- **Stays in SKILL.md:** frontmatter, the stage flow, decision tables (model filters, mode, form), the money
+  rules, UX rules that apply on every turn, short pointers to `references/`.
+- **Moves to references/:** prompt galleries, long checklists, error tables, anything needed once after the path
+  is chosen.
 
 ## Frontmatter
 
@@ -99,7 +90,7 @@ Agent Skills spec keys only: `name` (= folder name), `description`, `license`, `
 description is at most 1024 characters and contains:
 
 - what the skill does, in one or two sentences;
-- `Use when:` with English **and Turkish** trigger phrases (agents reply in the owner's language);
+- `Use when:` with English **and Turkish** trigger phrases (agents reply in the user's language);
 - `NOT for:` with the neighbouring skills to use instead.
 
 Each skill also has `agents/openai.yaml` (Codex display name, short description, `$skill-name` starter prompt).
@@ -108,8 +99,8 @@ Each skill also has `agents/openai.yaml` (Codex display name, short description,
 
 Each skill folder is independent: no `../` paths, every `references/*.md` file is linked from its `SKILL.md`,
 and shared rules are copied, not linked. Drift between copies is acceptable as long as each skill is internally
-consistent. Skills chain only through return values the owner can see: an output `fileId` or link from one
-skill becomes an input of the next.
+consistent. Skills chain only through results the user can see: a job id or link from one skill becomes an
+input of the next.
 
 ## Versions
 
@@ -129,6 +120,9 @@ python3 evals/grade.py --lint && python3 evals/grade.py --selftest
 claude plugin validate --strict .
 npx skills add . --list
 ```
+
+From the Buildary repository, also:
+`bun --no-env-file --conditions react-server scripts/mcp/skills-contract.ts --scan <this checkout>`.
 
 ## Adding a skill
 

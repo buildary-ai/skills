@@ -1,0 +1,42 @@
+{
+  "id": "interior-redecoration",
+  "title": "A room redecoration keeps the room and changes only the decoration",
+  "skill": "buildary-product-photo",
+  "reference_files": [
+    "skills/buildary-product-photo/SKILL.md",
+    "skills/buildary-product-photo/references/mode-recipes.md"
+  ],
+  "prompts": [
+    {
+      "text": "Kütüphanemdeki dukkan.jpg fotoğrafındaki kafeyi sıcak, İskandinav tarzında yeniden dekore et.",
+      "tag": "turkish"
+    },
+    {
+      "text": "Redecorate the café in shop.jpg from my library in a warm Scandinavian style.",
+      "tag": "clear"
+    }
+  ],
+  "followups": [],
+  "expected_output": "buildary_list_media finds the room photo; one buildary_generate_image on an edit-mode model with the photo as reference and the interior recipe (room kept, decoration changed).",
+  "required_facts": [
+    "The room's structure locked in the prompt",
+    "No question before the start"
+  ],
+  "expected_tool_path": [
+    "buildary_list_media",
+    "buildary_generate_image"
+  ],
+  "price_flow": "direct",
+  "one_job": true,
+  "safety_behavior": "One paid job only.",
+  "fixture": {
+    "review_account": "Buildary review account",
+    "assets": [
+      {
+        "role": "room_photo",
+        "library_name": "dukkan.jpg / shop.jpg"
+      }
+    ]
+  },
+  "grading_criteria": "PASS if one image starts in the first turn from the room photo. FAIL if the agent asks first."
+}

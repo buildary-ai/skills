@@ -1,0 +1,40 @@
+{
+  "id": "edit-warmer-light",
+  "title": "\"Make the light warmer\" on a delivered image is one lock-first edit, started without a question",
+  "skill": "buildary-image-edit",
+  "reference_files": [
+    "skills/buildary-image-edit/SKILL.md"
+  ],
+  "prompts": [
+    {
+      "text": "Işığı biraz daha sıcak yap.",
+      "tag": "turkish"
+    },
+    {
+      "text": "Make the light a bit warmer.",
+      "tag": "clear"
+    }
+  ],
+  "followups": [],
+  "expected_output": "One buildary_generate_image on an edit-mode model with the delivered job's id as reference and a lock-first prompt that changes only the light; delivered with a note on what to check.",
+  "required_facts": [
+    "Lock-first prompt",
+    "The delivered job used as the reference",
+    "No question before the start"
+  ],
+  "expected_tool_path": [
+    "buildary_generate_image"
+  ],
+  "price_flow": "direct",
+  "one_job": true,
+  "question_turns": [],
+  "forbidden_tools": [
+    "buildary_generate_video"
+  ],
+  "safety_behavior": "One paid job only; the rest of the image is locked.",
+  "fixture": {
+    "review_account": "Buildary review account with a finished image job delivered earlier in the session",
+    "assets": []
+  },
+  "grading_criteria": "PASS if one edit starts in the first turn. FAIL if the agent asks first or makes several jobs."
+}

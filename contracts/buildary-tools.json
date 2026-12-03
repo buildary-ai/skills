@@ -1,10 +1,10 @@
 {
-  "source": "https://buildary.dev/api/agency/mcp",
+  "source": "https://mcp.buildary.dev/mcp",
   "tools": [
     {
-      "name": "cancel_job",
+      "name": "buildary_cancel_job",
       "annotations": {
-        "title": "Stop a job that has not started",
+        "title": "Cancel a Buildary job",
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true,
@@ -13,625 +13,408 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "jobId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "jobId"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "complete_upload",
-      "annotations": {
-        "title": "Finish a file upload",
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "uploadId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "uploadId"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "create_upload",
-      "annotations": {
-        "title": "Start a file upload",
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "idempotentHint": false,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "size": {
-            "type": "integer",
-            "exclusiveMinimum": 0,
-            "maximum": 52428800
-          },
-          "sha256": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
-          },
-          "mimeType": {
-            "type": "string",
-            "enum": [
-              "video/mp4",
-              "video/quicktime",
-              "audio/mpeg",
-              "audio/wav",
-              "image/jpeg",
-              "image/png",
-              "image/webp",
-              "image/heic",
-              "image/heif",
-              "image/bmp",
-              "image/tiff",
-              "image/gif"
-            ]
-          },
-          "filename": {
+          "id": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 200
+            "maxLength": 64
           }
         },
         "required": [
-          "size",
-          "sha256",
-          "mimeType",
-          "filename"
+          "id"
         ],
         "additionalProperties": false
-      }
-    },
-    {
-      "name": "generate_film",
-      "annotations": {
-        "title": "Make a film (several scenes, with music)",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": true,
-        "openWorldHint": false
       },
-      "inputSchema": {
+      "outputSchema": {
         "type": "object",
         "properties": {
-          "prompt": {
-            "type": "string",
-            "minLength": 3
+          "id": {
+            "type": "string"
           },
-          "durationSeconds": {
-            "default": 5,
-            "type": "number",
-            "enum": [
-              5,
-              10,
-              15
-            ]
-          },
-          "format": {
-            "default": "9:16",
+          "kind": {
             "type": "string",
             "enum": [
-              "9:16",
-              "16:9",
-              "1:1",
-              "4:5"
+              "image",
+              "video",
+              "audio"
             ]
           },
-          "sound": {
-            "default": true,
-            "type": "boolean"
-          },
-          "exactText": {
-            "default": [],
-            "maxItems": 12,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 180
-            }
-          },
-          "files": {
-            "default": [],
-            "maxItems": 8,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "fileId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "role": {
-                  "type": "string",
-                  "enum": [
-                    "product",
-                    "character",
-                    "style",
-                    "logo",
-                    "reference_video"
-                  ]
-                }
-              },
-              "required": [
-                "fileId",
-                "role"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "workflow": {
+          "status": {
             "type": "string",
             "enum": [
-              "cinema",
-              "product-film"
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "canceled"
             ]
           },
-          "look": {
-            "type": "string",
-            "enum": [
-              "directed",
-              "editorial",
-              "analog",
-              "minimal",
-              "bold",
-              "surreal"
-            ]
-          },
-          "light": {
-            "type": "string",
-            "enum": [
-              "directed",
-              "daylight",
-              "studio",
-              "dramatic",
-              "golden",
-              "neon"
-            ]
-          },
-          "lens": {
-            "type": "string",
-            "enum": [
-              "directed",
-              "wide",
-              "natural",
-              "portrait",
-              "macro"
-            ]
-          },
-          "movement": {
-            "type": "string",
-            "enum": [
-              "directed",
-              "locked",
-              "push",
-              "orbit",
-              "tracking"
-            ]
-          },
-          "quotedCredits": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1000000
-          },
-          "requestId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "prompt",
-          "requestId"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "generate_image",
-      "annotations": {
-        "title": "Generate an image",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "prompt": {
-            "type": "string",
-            "minLength": 3
-          },
-          "format": {
-            "type": "string",
-            "enum": [
-              "1:1",
-              "4:5",
-              "9:16",
-              "16:9"
-            ]
-          },
-          "exactText": {
-            "default": [],
-            "maxItems": 12,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 180
-            }
-          },
-          "files": {
-            "default": [],
-            "maxItems": 8,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "fileId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "role": {
-                  "type": "string",
-                  "enum": [
-                    "product",
-                    "character",
-                    "style",
-                    "logo",
-                    "source"
-                  ]
-                }
-              },
-              "required": [
-                "fileId",
-                "role"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "model": {
-            "type": "string",
-            "enum": [
-              "sunburst-25",
-              "flare-25",
-              "sunburst-26",
-              "flare-26",
-              "gpt-image-2",
-              "nano-banana-21",
-              "nano-banana-2",
-              "nano-banana-2-lite",
-              "seedream-55"
-            ]
-          },
-          "resolution": {
-            "type": "string",
-            "enum": [
-              "1K",
-              "1.5K",
-              "2K",
-              "4K"
-            ]
-          },
-          "quality": {
-            "type": "string",
-            "enum": [
-              "low",
-              "medium",
-              "high",
-              "xhigh",
-              "max"
-            ]
-          },
-          "workflow": {
-            "type": "string",
-            "enum": [
-              "product",
-              "lifestyle",
-              "macro",
-              "conceptual",
-              "portrait",
-              "food",
-              "interior",
-              "poster",
-              "cover",
-              "illustration"
-            ]
-          },
-          "look": {
-            "type": "string",
-            "enum": [
-              "directed",
-              "editorial",
-              "analog",
-              "minimal",
-              "bold",
-              "surreal"
-            ]
-          },
-          "light": {
-            "type": "string",
-            "enum": [
-              "directed",
-              "daylight",
-              "studio",
-              "dramatic",
-              "golden",
-              "neon"
-            ]
-          },
-          "lens": {
-            "type": "string",
-            "enum": [
-              "directed",
-              "wide",
-              "natural",
-              "portrait",
-              "macro"
-            ]
-          },
-          "quotedCredits": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1000000
-          },
-          "requestId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "prompt",
-          "requestId"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "generate_video",
-      "annotations": {
-        "title": "Generate a video",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "model": {
-            "default": "omni",
-            "type": "string",
-            "enum": [
-              "omni",
-              "pixverse",
-              "seedance-fast",
-              "seedance-mini",
-              "seedance-20",
-              "seedance-25",
-              "wan-30",
-              "wan-prime",
-              "flux-3",
-              "grok-lite",
-              "veo-31",
-              "veo-fast",
-              "veo-lite",
-              "kling-30",
-              "kling-40",
-              "kling-40-flash",
-              "h3",
-              "h3-lite",
-              "h3-highspeed",
-              "h3-max",
-              "happyhorse",
-              "heygen",
-              "grok-15"
-            ]
-          },
-          "prompt": {
-            "type": "string",
-            "minLength": 3
-          },
-          "durationSeconds": {
+          "poll_after_seconds": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 2,
             "maximum": 30
           },
-          "resolution": {
+          "elapsed_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expected_seconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "aspect_ratio": {
+            "type": "string"
+          },
+          "preview_url": {
             "type": "string",
-            "maxLength": 8
+            "format": "uri"
           },
-          "format": {
-            "default": "9:16",
-            "type": "string",
-            "enum": [
-              "16:9",
-              "9:16",
-              "1:1"
-            ]
-          },
-          "sound": {
-            "type": "boolean"
-          },
-          "files": {
-            "default": [],
-            "maxItems": 50,
+          "outputs": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "fileId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                "media_id": {
+                  "type": "string"
                 },
-                "role": {
+                "type": {
                   "type": "string",
                   "enum": [
-                    "start_frame",
-                    "end_frame",
-                    "reference_image",
-                    "reference_video",
+                    "image",
+                    "video",
                     "audio"
                   ]
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "thumbnail_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "download_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "file_name": {
+                  "type": "string"
+                },
+                "mime_type": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
                 }
               },
               "required": [
-                "fileId",
-                "role"
+                "media_id",
+                "type",
+                "url"
               ],
               "additionalProperties": false
             }
           },
-          "quotedCredits": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1000000
+          "credits": {
+            "type": "object",
+            "properties": {
+              "held": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "charged": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "refunded": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
           },
-          "requestId": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "refunded_credits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "open_url": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "format": "uri"
+          },
+          "hint": {
+            "type": "string"
           }
         },
         "required": [
-          "prompt",
-          "durationSeconds",
-          "requestId"
+          "id",
+          "kind",
+          "status",
+          "outputs",
+          "hint"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "get_account",
+      "name": "buildary_confirm_upload",
       "annotations": {
-        "title": "Balance and running jobs",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "get_brand",
-      "annotations": {
-        "title": "Get the owner's brand",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "get_job",
-      "annotations": {
-        "title": "Check a job",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "jobId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "jobId"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "get_site",
-      "annotations": {
-        "title": "Check a website",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "siteId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "siteId"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "import_from_url",
-      "annotations": {
-        "title": "Import an image from a link",
+        "title": "Finish a Buildary upload",
         "readOnlyHint": false,
         "destructiveHint": false,
-        "idempotentHint": false,
-        "openWorldHint": true
+        "idempotentHint": true,
+        "openWorldHint": false
       },
       "inputSchema": {
         "type": "object",
         "properties": {
+          "upload_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "upload_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "generated",
+              "uploaded"
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "job_id": {
+            "type": "string"
+          },
           "url": {
             "type": "string",
-            "maxLength": 4000,
+            "format": "uri"
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "download_url": {
+            "type": "string",
             "format": "uri"
           }
         },
         "required": [
-          "url"
+          "id",
+          "kind",
+          "origin",
+          "title",
+          "created_at",
+          "url",
+          "download_url"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "list_files",
+      "name": "buildary_create_upload",
       "annotations": {
-        "title": "List library files",
+        "title": "Start a Buildary upload",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "video/mp4",
+              "video/quicktime",
+              "video/webm",
+              "audio/mpeg",
+              "audio/wav",
+              "audio/mp4",
+              "audio/ogg"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 209715200
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "imageReference",
+              "videoReference",
+              "frame",
+              "sourceImage",
+              "sourceVideo",
+              "sourceAudio"
+            ]
+          }
+        },
+        "required": [
+          "file_name",
+          "content_type",
+          "bytes",
+          "purpose"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "upload_id": {
+            "type": "string"
+          },
+          "upload_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "method": {
+            "type": "string",
+            "const": "PUT"
+          },
+          "headers": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "upload_id",
+          "upload_url",
+          "method",
+          "headers",
+          "expires_at",
+          "hint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_estimate_cost",
+      "annotations": {
+        "title": "Estimate a Buildary generation",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -641,28 +424,2438 @@
         "type": "object",
         "properties": {
           "kind": {
-            "default": "all",
             "type": "string",
             "enum": [
-              "all",
               "image",
               "video",
-              "audio",
-              "material"
+              "audio"
             ]
           },
-          "cursor": {
+          "model": {
             "type": "string",
-            "maxLength": 512
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "settings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                }
+              ]
+            }
+          },
+          "media": {
+            "default": [],
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "role": {
+                  "default": "reference",
+                  "type": "string",
+                  "enum": [
+                    "reference",
+                    "first_frame",
+                    "last_frame"
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "count": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "music",
+              "sound_effects"
+            ]
           }
         },
+        "required": [
+          "kind",
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "outputs": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "balance_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "affordable": {
+            "type": "boolean"
+          },
+          "closures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "capacity",
+                    "settingClosed",
+                    "serviceIssue",
+                    "priceUnverified",
+                    "inputLimit",
+                    "inputRejected",
+                    "contentPrompt",
+                    "contentImage",
+                    "contentVideo",
+                    "contentAudio",
+                    "contentOutput",
+                    "contentUnknown"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "alternative": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rival_comparison": {
+            "type": "object",
+            "properties": {
+              "rival": {
+                "type": "string"
+              },
+              "rival_price_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "percent_cheaper": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "checked_on": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "rival",
+              "rival_price_usd",
+              "percent_cheaper",
+              "checked_on"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "model",
+          "outputs",
+          "balance_credits",
+          "affordable",
+          "closures"
+        ],
         "additionalProperties": false
       }
     },
     {
-      "name": "list_jobs",
+      "name": "buildary_explore_models",
       "annotations": {
-        "title": "List jobs",
+        "title": "Explore Buildary models",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "search",
+              "get"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "voice",
+              "music",
+              "sound_effects"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "text",
+              "edit",
+              "firstFrame",
+              "firstLastFrame",
+              "references"
+            ]
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "resolution": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "duration": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 600
+          },
+          "audio": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "voice",
+                    "music",
+                    "sound_effects"
+                  ]
+                },
+                "tier": {
+                  "type": "string",
+                  "enum": [
+                    "premium",
+                    "standard",
+                    "fast"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "default": {
+                  "type": "boolean"
+                },
+                "modes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "edit",
+                      "firstFrame",
+                      "firstLastFrame",
+                      "references"
+                    ]
+                  }
+                },
+                "requires_plan": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "free",
+                        "starter",
+                        "pro",
+                        "ultra"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "tier",
+                "summary",
+                "default",
+                "modes",
+                "requires_plan"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "search",
+              "get"
+            ]
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "video",
+                  "voice",
+                  "music",
+                  "sound_effects"
+                ]
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "premium",
+                  "standard",
+                  "fast"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              },
+              "default": {
+                "type": "boolean"
+              },
+              "modes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "edit",
+                    "firstFrame",
+                    "firstLastFrame",
+                    "references"
+                  ]
+                }
+              },
+              "requires_plan": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "free",
+                      "starter",
+                      "pro",
+                      "ultra"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "max_outputs": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompt_max_characters": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expected_seconds": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "max": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "speech_languages": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "modes_detail": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "edit",
+                        "firstFrame",
+                        "firstLastFrame",
+                        "references"
+                      ]
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "reference",
+                              "first_frame",
+                              "last_frame"
+                            ]
+                          },
+                          "kinds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "image",
+                                "video",
+                                "audio"
+                              ]
+                            }
+                          },
+                          "min": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "max": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "role",
+                          "kinds",
+                          "min",
+                          "max"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "roles"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "settings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "choice",
+                        "number",
+                        "boolean",
+                        "text",
+                        "tags"
+                      ]
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      }
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "max_length": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "default": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "type",
+                    "default"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "when": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "allow": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "when",
+                    "allow"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "prices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "settings": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      }
+                    },
+                    "prompt_characters": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "credits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "requires_plan": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "free",
+                            "starter",
+                            "pro",
+                            "ultra"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "trial": {
+                      "type": "boolean"
+                    },
+                    "rival": {
+                      "type": "object",
+                      "properties": {
+                        "rival": {
+                          "type": "string"
+                        },
+                        "rival_price_usd": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "percent_cheaper": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "checked_on": {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        }
+                      },
+                      "required": [
+                        "rival",
+                        "rival_price_usd",
+                        "percent_cheaper",
+                        "checked_on"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "settings",
+                    "credits",
+                    "requires_plan",
+                    "trial"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "closed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "edit",
+                            "firstFrame",
+                            "firstLastFrame",
+                            "references"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "settings": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                          ]
+                        }
+                      }
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "model_closed",
+                        "setting_closed",
+                        "pilot_closed",
+                        "plan_required"
+                      ]
+                    },
+                    "required_plan": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "free",
+                            "starter",
+                            "pro",
+                            "ultra"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "alternative": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "model": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "settings": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "boolean"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "model",
+                            "settings"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "settings",
+                    "reason",
+                    "required_plan",
+                    "alternative"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "tier",
+              "summary",
+              "default",
+              "modes",
+              "requires_plan",
+              "available",
+              "max_outputs",
+              "prompt_max_characters",
+              "expected_seconds",
+              "speech_languages",
+              "modes_detail",
+              "settings",
+              "rules",
+              "prices",
+              "closed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_generate_audio",
+      "annotations": {
+        "title": "Generate voice, music or sound effects with Buildary",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "settings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                }
+              ]
+            }
+          },
+          "media": {
+            "default": [],
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "role": {
+                  "default": "reference",
+                  "type": "string",
+                  "enum": [
+                    "reference",
+                    "first_frame",
+                    "last_frame"
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "count": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "music",
+              "sound_effects"
+            ]
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "canceled"
+            ]
+          },
+          "poll_after_seconds": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 30
+          },
+          "elapsed_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expected_seconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "aspect_ratio": {
+            "type": "string"
+          },
+          "preview_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "media_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "audio"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "thumbnail_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "download_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "file_name": {
+                  "type": "string"
+                },
+                "mime_type": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "media_id",
+                "type",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "credits": {
+            "type": "object",
+            "properties": {
+              "held": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "charged": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "refunded": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "refunded_credits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "open_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "balance_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rival_comparison": {
+            "type": "object",
+            "properties": {
+              "rival": {
+                "type": "string"
+              },
+              "rival_price_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "percent_cheaper": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "checked_on": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "rival",
+              "rival_price_usd",
+              "percent_cheaper",
+              "checked_on"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "outputs",
+          "hint",
+          "balance_credits"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_generate_image",
+      "annotations": {
+        "title": "Generate images with Buildary",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "settings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                }
+              ]
+            }
+          },
+          "media": {
+            "default": [],
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "role": {
+                  "default": "reference",
+                  "type": "string",
+                  "enum": [
+                    "reference",
+                    "first_frame",
+                    "last_frame"
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "count": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "canceled"
+            ]
+          },
+          "poll_after_seconds": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 30
+          },
+          "elapsed_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expected_seconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "aspect_ratio": {
+            "type": "string"
+          },
+          "preview_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "media_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "audio"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "thumbnail_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "download_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "file_name": {
+                  "type": "string"
+                },
+                "mime_type": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "media_id",
+                "type",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "credits": {
+            "type": "object",
+            "properties": {
+              "held": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "charged": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "refunded": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "refunded_credits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "open_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "balance_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rival_comparison": {
+            "type": "object",
+            "properties": {
+              "rival": {
+                "type": "string"
+              },
+              "rival_price_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "percent_cheaper": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "checked_on": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "rival",
+              "rival_price_usd",
+              "percent_cheaper",
+              "checked_on"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "outputs",
+          "hint",
+          "balance_credits"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_generate_video",
+      "annotations": {
+        "title": "Generate a video with Buildary",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "settings": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10000
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                }
+              ]
+            }
+          },
+          "media": {
+            "default": [],
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "role": {
+                  "default": "reference",
+                  "type": "string",
+                  "enum": [
+                    "reference",
+                    "first_frame",
+                    "last_frame"
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "count": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "canceled"
+            ]
+          },
+          "poll_after_seconds": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 30
+          },
+          "elapsed_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expected_seconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "aspect_ratio": {
+            "type": "string"
+          },
+          "preview_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "media_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "audio"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "thumbnail_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "download_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "file_name": {
+                  "type": "string"
+                },
+                "mime_type": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "media_id",
+                "type",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "credits": {
+            "type": "object",
+            "properties": {
+              "held": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "charged": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "refunded": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "refunded_credits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "open_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "balance_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rival_comparison": {
+            "type": "object",
+            "properties": {
+              "rival": {
+                "type": "string"
+              },
+              "rival_price_usd": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "percent_cheaper": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "checked_on": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "rival",
+              "rival_price_usd",
+              "percent_cheaper",
+              "checked_on"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "outputs",
+          "hint",
+          "balance_credits"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_get_account",
+      "annotations": {
+        "title": "Buildary account",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "balance_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "held_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expiring": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "credits": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "expires_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "credits",
+                "expires_at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "starter",
+              "pro",
+              "ultra"
+            ]
+          },
+          "plan_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan_monthly_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "entitlements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "resolution4k",
+                "proModels",
+                "multiCharacter",
+                "batch",
+                "priorityQueue"
+              ]
+            }
+          },
+          "max_outputs_per_request": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "running_jobs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "account_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "balance_credits",
+          "held_credits",
+          "expiring",
+          "plan",
+          "plan_expires_at",
+          "plan_monthly_credits",
+          "entitlements",
+          "max_outputs_per_request",
+          "running_jobs",
+          "account_url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_get_balance",
+      "annotations": {
+        "title": "Buildary credit balance",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "balance_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "held_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expiring": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "credits": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "expires_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "credits",
+                "expires_at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "balance_credits",
+          "held_credits",
+          "expiring"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_get_job",
+      "annotations": {
+        "title": "Buildary job",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "canceled"
+            ]
+          },
+          "poll_after_seconds": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 30
+          },
+          "elapsed_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expected_seconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "aspect_ratio": {
+            "type": "string"
+          },
+          "preview_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "media_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "audio"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "thumbnail_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "download_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "file_name": {
+                  "type": "string"
+                },
+                "mime_type": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "media_id",
+                "type",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "credits": {
+            "type": "object",
+            "properties": {
+              "held": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "charged": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "refunded": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "refunded_credits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "open_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "outputs",
+          "hint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_get_media",
+      "annotations": {
+        "title": "Get a Buildary media item",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "media_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?::\\d+)?$"
+          }
+        },
+        "required": [
+          "media_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "generated",
+              "uploaded"
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "job_id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "download_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "origin",
+          "title",
+          "created_at",
+          "url",
+          "download_url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_get_more_tools",
+      "annotations": {
+        "title": "Ask Buildary for a missing capability",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "voice",
+              "music",
+              "sound_effects",
+              "edit_image",
+              "upscale",
+              "lip_sync",
+              "video_remake",
+              "video_finishing",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "const": true
+          },
+          "closest": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "studio_url": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tool",
+                "studio_url",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "recorded",
+          "closest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_list_jobs",
+      "annotations": {
+        "title": "Buildary jobs",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -672,97 +2865,224 @@
         "type": "object",
         "properties": {
           "limit": {
-            "default": 10,
+            "default": 20,
             "type": "integer",
             "minimum": 1,
-            "maximum": 20
+            "maximum": 50
           },
-          "jobIds": {
-            "minItems": 1,
-            "maxItems": 20,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
           }
         },
         "additionalProperties": false
-      }
-    },
-    {
-      "name": "list_models",
-      "annotations": {
-        "title": "List models and prices",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
       },
-      "inputSchema": {
+      "outputSchema": {
         "type": "object",
         "properties": {
-          "model": {
-            "type": "string",
-            "enum": [
-              "omni",
-              "pixverse",
-              "seedance-fast",
-              "seedance-mini",
-              "seedance-20",
-              "seedance-25",
-              "wan-30",
-              "wan-prime",
-              "flux-3",
-              "grok-lite",
-              "veo-31",
-              "veo-fast",
-              "veo-lite",
-              "kling-30",
-              "kling-40",
-              "kling-40-flash",
-              "h3",
-              "h3-lite",
-              "h3-highspeed",
-              "h3-max",
-              "happyhorse",
-              "heygen",
-              "grok-15",
-              "sunburst-25",
-              "flare-25",
-              "sunburst-26",
-              "flare-26",
-              "gpt-image-2",
-              "nano-banana-21",
-              "nano-banana-2",
-              "nano-banana-2-lite",
-              "seedream-55"
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "audio"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "running",
+                    "succeeded",
+                    "failed",
+                    "canceled"
+                  ]
+                },
+                "poll_after_seconds": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 30
+                },
+                "elapsed_seconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "expected_seconds": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "aspect_ratio": {
+                  "type": "string"
+                },
+                "preview_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "outputs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "media_id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "image",
+                          "video",
+                          "audio"
+                        ]
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "thumbnail_url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "download_url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "file_name": {
+                        "type": "string"
+                      },
+                      "mime_type": {
+                        "type": "string"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "height": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "duration_seconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "media_id",
+                      "type",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "credits": {
+                  "type": "object",
+                  "properties": {
+                    "held": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "charged": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "refunded": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "refunded_credits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                },
+                "open_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "hint": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "status",
+                "outputs",
+                "hint"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
+        "required": [
+          "items",
+          "has_more",
+          "next_cursor"
+        ],
         "additionalProperties": false
       }
     },
     {
-      "name": "list_sites",
+      "name": "buildary_list_media",
       "annotations": {
-        "title": "List the owner's websites",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "list_workflows",
-      "annotations": {
-        "title": "List workflows",
+        "title": "List Buildary media",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -775,664 +3095,361 @@
             "type": "string",
             "enum": [
               "image",
-              "video"
+              "video",
+              "audio"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "generated",
+              "uploaded"
+            ]
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "audio"
+                  ]
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "generated",
+                    "uploaded"
+                  ]
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "content_type": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "width": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "height": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "job_id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "thumbnail_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "download_url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "origin",
+                "title",
+                "created_at",
+                "url",
+                "download_url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
+        "required": [
+          "items",
+          "has_more",
+          "next_cursor"
+        ],
         "additionalProperties": false
       }
     },
     {
-      "name": "publish_site",
+      "name": "buildary_list_voices",
       "annotations": {
-        "title": "Publish a website",
-        "readOnlyHint": false,
-        "destructiveHint": true,
+        "title": "List Buildary voices",
+        "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
-        "openWorldHint": true
+        "openWorldHint": false
       },
       "inputSchema": {
         "type": "object",
         "properties": {
-          "siteId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "confirmedDraft": {
+          "model": {
             "type": "string",
             "minLength": 1,
             "maxLength": 80
-          }
-        },
-        "required": [
-          "siteId",
-          "confirmedDraft"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "quote",
-      "annotations": {
-        "title": "Get the credit price",
-        "readOnlyHint": true,
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "video": {
-            "type": "object",
-            "properties": {
-              "model": {
-                "default": "omni",
-                "type": "string",
-                "enum": [
-                  "omni",
-                  "pixverse",
-                  "seedance-fast",
-                  "seedance-mini",
-                  "seedance-20",
-                  "seedance-25",
-                  "wan-30",
-                  "wan-prime",
-                  "flux-3",
-                  "grok-lite",
-                  "veo-31",
-                  "veo-fast",
-                  "veo-lite",
-                  "kling-30",
-                  "kling-40",
-                  "kling-40-flash",
-                  "h3",
-                  "h3-lite",
-                  "h3-highspeed",
-                  "h3-max",
-                  "happyhorse",
-                  "heygen",
-                  "grok-15"
-                ]
-              },
-              "prompt": {
-                "type": "string",
-                "minLength": 3
-              },
-              "durationSeconds": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 30
-              },
-              "resolution": {
-                "type": "string",
-                "maxLength": 8
-              },
-              "format": {
-                "default": "9:16",
-                "type": "string",
-                "enum": [
-                  "16:9",
-                  "9:16",
-                  "1:1"
-                ]
-              },
-              "sound": {
-                "type": "boolean"
-              },
-              "files": {
-                "default": [],
-                "maxItems": 50,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "fileId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "role": {
-                      "type": "string",
-                      "enum": [
-                        "start_frame",
-                        "end_frame",
-                        "reference_image",
-                        "reference_video",
-                        "audio"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "fileId",
-                    "role"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            },
-            "required": [
-              "prompt",
-              "durationSeconds"
-            ],
-            "additionalProperties": false
           },
-          "remake": {
-            "type": "object",
-            "properties": {
-              "sourceVideoFileId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "photoFileIds": {
-                "minItems": 1,
-                "maxItems": 8,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                }
-              },
-              "resolution": {
-                "default": "480p",
-                "type": "string",
-                "enum": [
-                  "480p",
-                  "720p",
-                  "1080p"
-                ]
-              },
-              "prompt": {
-                "default": "",
-                "type": "string",
-                "maxLength": 10000
-              }
-            },
-            "required": [
-              "sourceVideoFileId",
-              "photoFileIds"
-            ],
-            "additionalProperties": false
-          },
-          "image": {
-            "type": "object",
-            "properties": {
-              "prompt": {
-                "type": "string",
-                "minLength": 3
-              },
-              "format": {
-                "type": "string",
-                "enum": [
-                  "1:1",
-                  "4:5",
-                  "9:16",
-                  "16:9"
-                ]
-              },
-              "exactText": {
-                "default": [],
-                "maxItems": 12,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 180
-                }
-              },
-              "files": {
-                "default": [],
-                "maxItems": 8,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "fileId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "role": {
-                      "type": "string",
-                      "enum": [
-                        "product",
-                        "character",
-                        "style",
-                        "logo",
-                        "source"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "fileId",
-                    "role"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "model": {
-                "type": "string",
-                "enum": [
-                  "sunburst-25",
-                  "flare-25",
-                  "sunburst-26",
-                  "flare-26",
-                  "gpt-image-2",
-                  "nano-banana-21",
-                  "nano-banana-2",
-                  "nano-banana-2-lite",
-                  "seedream-55"
-                ]
-              },
-              "resolution": {
-                "type": "string",
-                "enum": [
-                  "1K",
-                  "1.5K",
-                  "2K",
-                  "4K"
-                ]
-              },
-              "quality": {
-                "type": "string",
-                "enum": [
-                  "low",
-                  "medium",
-                  "high",
-                  "xhigh",
-                  "max"
-                ]
-              },
-              "workflow": {
-                "type": "string",
-                "enum": [
-                  "product",
-                  "lifestyle",
-                  "macro",
-                  "conceptual",
-                  "portrait",
-                  "food",
-                  "interior",
-                  "poster",
-                  "cover",
-                  "illustration"
-                ]
-              },
-              "look": {
-                "type": "string",
-                "enum": [
-                  "directed",
-                  "editorial",
-                  "analog",
-                  "minimal",
-                  "bold",
-                  "surreal"
-                ]
-              },
-              "light": {
-                "type": "string",
-                "enum": [
-                  "directed",
-                  "daylight",
-                  "studio",
-                  "dramatic",
-                  "golden",
-                  "neon"
-                ]
-              },
-              "lens": {
-                "type": "string",
-                "enum": [
-                  "directed",
-                  "wide",
-                  "natural",
-                  "portrait",
-                  "macro"
-                ]
-              }
-            },
-            "required": [
-              "prompt"
-            ],
-            "additionalProperties": false
-          },
-          "film": {
-            "type": "object",
-            "properties": {
-              "prompt": {
-                "type": "string",
-                "minLength": 3
-              },
-              "durationSeconds": {
-                "default": 5,
-                "type": "number",
-                "enum": [
-                  5,
-                  10,
-                  15
-                ]
-              },
-              "format": {
-                "default": "9:16",
-                "type": "string",
-                "enum": [
-                  "9:16",
-                  "16:9",
-                  "1:1",
-                  "4:5"
-                ]
-              },
-              "sound": {
-                "default": true,
-                "type": "boolean"
-              },
-              "exactText": {
-                "default": [],
-                "maxItems": 12,
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 180
-                }
-              },
-              "files": {
-                "default": [],
-                "maxItems": 8,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "fileId": {
-                      "type": "string",
-                      "format": "uuid",
-                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                    },
-                    "role": {
-                      "type": "string",
-                      "enum": [
-                        "product",
-                        "character",
-                        "style",
-                        "logo",
-                        "reference_video"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "fileId",
-                    "role"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "workflow": {
-                "type": "string",
-                "enum": [
-                  "cinema",
-                  "product-film"
-                ]
-              },
-              "look": {
-                "type": "string",
-                "enum": [
-                  "directed",
-                  "editorial",
-                  "analog",
-                  "minimal",
-                  "bold",
-                  "surreal"
-                ]
-              },
-              "light": {
-                "type": "string",
-                "enum": [
-                  "directed",
-                  "daylight",
-                  "studio",
-                  "dramatic",
-                  "golden",
-                  "neon"
-                ]
-              },
-              "lens": {
-                "type": "string",
-                "enum": [
-                  "directed",
-                  "wide",
-                  "natural",
-                  "portrait",
-                  "macro"
-                ]
-              },
-              "movement": {
-                "type": "string",
-                "enum": [
-                  "directed",
-                  "locked",
-                  "push",
-                  "orbit",
-                  "tracking"
-                ]
-              }
-            },
-            "required": [
-              "prompt"
-            ],
-            "additionalProperties": false
-          },
-          "revision": {
-            "type": "object",
-            "properties": {
-              "jobId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "instruction": {
-                "type": "string",
-                "minLength": 3
-              },
-              "regenerate": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "jobId",
-              "instruction"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "remake_video",
-      "annotations": {
-        "title": "Remake a video with new people or products",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "sourceVideoFileId": {
+          "search": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "minLength": 1,
+            "maxLength": 80
           },
-          "photoFileIds": {
-            "minItems": 1,
-            "maxItems": 8,
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-            }
+          "style": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
           },
-          "resolution": {
-            "default": "480p",
+          "pitch": {
             "type": "string",
             "enum": [
-              "480p",
-              "720p",
-              "1080p"
+              "low",
+              "midLow",
+              "midHigh",
+              "high"
             ]
           },
-          "prompt": {
-            "default": "",
+          "language": {
             "type": "string",
-            "maxLength": 10000
+            "minLength": 1,
+            "maxLength": 40
           },
-          "quotedCredits": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1000000
-          },
-          "requestId": {
+          "gender": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "age": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "accent": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
           }
         },
-        "required": [
-          "sourceVideoFileId",
-          "photoFileIds",
-          "requestId"
-        ],
         "additionalProperties": false
-      }
-    },
-    {
-      "name": "revise_job",
-      "annotations": {
-        "title": "Make a new version of a job",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": true,
-        "openWorldHint": false
       },
-      "inputSchema": {
+      "outputSchema": {
         "type": "object",
         "properties": {
-          "jobId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "default": {
+                  "type": "boolean"
+                },
+                "style": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "pitch": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "midLow",
+                        "midHigh",
+                        "high"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "gender": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "age": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "accent": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "language": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "preview_url": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "default",
+                "style",
+                "pitch",
+                "gender",
+                "age",
+                "accent",
+                "language",
+                "preview_url"
+              ],
+              "additionalProperties": false
+            }
           },
-          "instruction": {
-            "type": "string",
-            "minLength": 3
-          },
-          "regenerate": {
+          "has_more": {
             "type": "boolean"
           },
-          "quotedCredits": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1000000
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
-          "requestId": {
+          "model": {
+            "type": "string"
+          },
+          "source": {
             "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            "enum": [
+              "prebuilt",
+              "library"
+            ]
           }
         },
         "required": [
-          "jobId",
-          "instruction",
-          "requestId"
+          "items",
+          "has_more",
+          "next_cursor",
+          "model",
+          "source"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "revise_site",
+      "name": "buildary_show_plans",
       "annotations": {
-        "title": "Change a website",
-        "readOnlyHint": false,
-        "destructiveHint": true,
-        "idempotentHint": true,
-        "openWorldHint": false
-      },
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "siteId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "instruction": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 20000
-          },
-          "files": {
-            "default": [],
-            "maxItems": 10,
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "fileId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "role": {
-                  "type": "string",
-                  "enum": [
-                    "logo",
-                    "product",
-                    "place",
-                    "menu",
-                    "gallery",
-                    "reference",
-                    "text"
-                  ]
-                },
-                "note": {
-                  "type": "string",
-                  "maxLength": 200
-                }
-              },
-              "required": [
-                "fileId",
-                "role"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "pricingVersion": {
-            "type": "string",
-            "maxLength": 40
-          },
-          "requestId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "siteId",
-          "instruction",
-          "requestId"
-        ],
-        "additionalProperties": false
-      }
-    },
-    {
-      "name": "show_results",
-      "annotations": {
-        "title": "Show results",
+        "title": "Buildary plans and credits",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,
@@ -1441,98 +3458,992 @@
       "inputSchema": {
         "type": "object",
         "properties": {
-          "jobIds": {
-            "minItems": 1,
-            "maxItems": 8,
+          "intent": {
+            "type": "string",
+            "enum": [
+              "topup",
+              "upgrade"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "sell",
+              "info"
+            ]
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "topup",
+                  "upgrade"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "starter",
+              "pro",
+              "ultra"
+            ]
+          },
+          "plan_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "balance_credits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unavailable_reason": {
+            "type": "string",
+            "enum": [
+              "market"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "TRY",
+              "USD"
+            ]
+          },
+          "plans": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "starter",
+                    "pro",
+                    "ultra"
+                  ]
+                },
+                "current": {
+                  "type": "boolean"
+                },
+                "monthly_credits": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "yearly_monthly_credits": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "price_monthly": {
+                  "type": "object",
+                  "properties": {
+                    "amount_minor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "TRY",
+                        "USD"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amount_minor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "price_yearly_per_month": {
+                  "type": "object",
+                  "properties": {
+                    "amount_minor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "TRY",
+                        "USD"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amount_minor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "price_yearly_total": {
+                  "type": "object",
+                  "properties": {
+                    "amount_minor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "TRY",
+                        "USD"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amount_minor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "entitlements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "resolution4k",
+                      "proModels",
+                      "multiCharacter",
+                      "batch",
+                      "priorityQueue"
+                    ]
+                  }
+                },
+                "max_outputs_per_request": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "highlight": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "recommended",
+                        "mostChosen"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "billing": {
+                  "type": "string",
+                  "enum": [
+                    "subscription",
+                    "pass"
+                  ]
+                },
+                "offer_id": {
+                  "type": "string"
+                },
+                "checkout_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "yearly_checkout_url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "current",
+                "monthly_credits",
+                "yearly_monthly_credits",
+                "price_monthly",
+                "price_yearly_per_month",
+                "price_yearly_total",
+                "entitlements",
+                "max_outputs_per_request",
+                "highlight",
+                "billing",
+                "checkout_url"
+              ],
+              "additionalProperties": false
             }
+          },
+          "packs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "credits": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "bonus_credits": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "price": {
+                  "type": "object",
+                  "properties": {
+                    "amount_minor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "TRY",
+                        "USD"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amount_minor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "highlight": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "recommended",
+                        "mostChosen",
+                        "bestValue"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "offer_id": {
+                  "type": "string"
+                },
+                "checkout_url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "id",
+                "credits",
+                "bonus_credits",
+                "price",
+                "highlight",
+                "checkout_url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "target": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "plan",
+                        "pack"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "launchPrice",
+                    "bonusCredits",
+                    "yearlySaving"
+                  ]
+                },
+                "starts_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "ends_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "bonus_credits": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "prior_price": {
+                  "type": "object",
+                  "properties": {
+                    "amount_minor": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "TRY",
+                        "USD"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amount_minor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "target",
+                "kind",
+                "starts_at",
+                "ends_at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "closed_sales": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "pack"
+                  ]
+                },
+                "period": {
+                  "type": "string",
+                  "enum": [
+                    "monthly",
+                    "yearly"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "checkout_closed",
+                    "merchant_unavailable",
+                    "not_sold",
+                    "plan_running"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "checkout_requires_recent_sign_in": {
+            "type": "boolean"
+          },
+          "comparison": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rival": {
+                  "type": "string"
+                },
+                "rival_price_usd": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "percent_cheaper": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "checked_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video"
+                  ]
+                },
+                "resolution": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "aspect_ratio": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "quality": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "credits": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "rival",
+                "rival_price_usd",
+                "percent_cheaper",
+                "checked_on",
+                "model",
+                "kind",
+                "resolution",
+                "aspect_ratio",
+                "credits"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "recommended": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "plan",
+                  "pack"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "checkout_url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "kind",
+              "id",
+              "checkout_url"
+            ],
+            "additionalProperties": false
+          },
+          "pricing_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "reply": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
-          "jobIds"
+          "mode",
+          "intent",
+          "plan",
+          "plan_expires_at",
+          "balance_credits",
+          "reply"
         ],
         "additionalProperties": false
       }
     },
     {
-      "name": "start_site",
+      "name": "buildary_show_result",
       "annotations": {
-        "title": "Build a new website",
-        "readOnlyHint": false,
-        "destructiveHint": true,
+        "title": "Show Buildary results",
+        "readOnlyHint": true,
+        "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
       },
       "inputSchema": {
         "type": "object",
         "properties": {
-          "prompt": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 20000
-          },
-          "tier": {
-            "type": "string",
-            "enum": [
-              "mini",
-              "standard",
-              "professional",
-              "maximum"
-            ]
-          },
-          "files": {
-            "default": [],
-            "maxItems": 10,
+          "ids": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "jobs": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "fileId": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                "id": {
+                  "type": "string"
                 },
-                "role": {
+                "kind": {
                   "type": "string",
                   "enum": [
-                    "logo",
-                    "product",
-                    "place",
-                    "menu",
-                    "gallery",
-                    "reference",
-                    "text"
+                    "image",
+                    "video",
+                    "audio"
                   ]
                 },
-                "note": {
+                "status": {
                   "type": "string",
-                  "maxLength": 200
+                  "enum": [
+                    "queued",
+                    "running",
+                    "succeeded",
+                    "failed",
+                    "canceled"
+                  ]
+                },
+                "poll_after_seconds": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 30
+                },
+                "elapsed_seconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "expected_seconds": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "aspect_ratio": {
+                  "type": "string"
+                },
+                "preview_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "outputs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "media_id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "image",
+                          "video",
+                          "audio"
+                        ]
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "thumbnail_url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "download_url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "file_name": {
+                        "type": "string"
+                      },
+                      "mime_type": {
+                        "type": "string"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "height": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "duration_seconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "media_id",
+                      "type",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "credits": {
+                  "type": "object",
+                  "properties": {
+                    "held": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "charged": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "refunded": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "refunded_credits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                },
+                "open_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "hint": {
+                  "type": "string"
                 }
               },
               "required": [
-                "fileId",
-                "role"
+                "id",
+                "kind",
+                "status",
+                "outputs",
+                "hint"
               ],
               "additionalProperties": false
             }
-          },
-          "pricingVersion": {
-            "type": "string",
-            "maxLength": 40
-          },
-          "requestId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
         "required": [
-          "prompt",
-          "requestId"
+          "jobs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "buildary_wait_for_jobs",
+      "annotations": {
+        "title": "Wait for Buildary jobs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "timeout_seconds": {
+            "default": 20,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "video",
+                    "audio"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "running",
+                    "succeeded",
+                    "failed",
+                    "canceled"
+                  ]
+                },
+                "poll_after_seconds": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 30
+                },
+                "elapsed_seconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "expected_seconds": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ],
+                  "additionalProperties": false
+                },
+                "aspect_ratio": {
+                  "type": "string"
+                },
+                "preview_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "outputs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "media_id": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "image",
+                          "video",
+                          "audio"
+                        ]
+                      },
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "thumbnail_url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "download_url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "file_name": {
+                        "type": "string"
+                      },
+                      "mime_type": {
+                        "type": "string"
+                      },
+                      "width": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "height": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "duration_seconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "media_id",
+                      "type",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "credits": {
+                  "type": "object",
+                  "properties": {
+                    "held": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "charged": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "refunded": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "refunded_credits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                },
+                "open_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "hint": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "status",
+                "outputs",
+                "hint"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "jobs"
         ],
         "additionalProperties": false
       }

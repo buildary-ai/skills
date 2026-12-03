@@ -3,6 +3,30 @@
 Each release changes `VERSION` and the `version` in every plugin manifest and skill (`scripts/bump_version.py`
 writes them all). Claude Code and Codex update an installed plugin only when that number changes.
 
+## 0.3.0
+
+- The Buildary MCP moved to `https://mcp.buildary.dev/mcp` with 19 `buildary_*` tools. Every skill, the
+  install guides, the plugin manifests and the MCP configs point at the new address and use the new tools:
+  `buildary_explore_models` for models (no model ids in the skills any more), `media` with roles `reference`,
+  `first_frame` and `last_frame`, `buildary_create_upload` / `buildary_confirm_upload`, and
+  `buildary_wait_for_jobs` or the result card to follow jobs.
+- Spending rule for a server with no confirmation step: a single job starts directly; a price the user asks for
+  and every set are estimated with `buildary_estimate_cost` and approved once; a generate call is never repeated
+  to check on a job, and a call that got no answer is looked for in `buildary_list_jobs` first; credit and plan
+  refusals relay `buildary_show_plans`.
+- `buildary-generate` adds voice-overs, music and sound effects (`buildary_generate_audio`,
+  `buildary_list_voices`) and records missing capabilities with `buildary_get_more_tools`.
+- Removed: `buildary-website` (no site tools on the new server) and the Remake reference (no Remake tool yet).
+  Brand kits, ready-made image workflows, multi-scene films, in-place revisions and link import are gone from
+  the skills: their tools do not exist on the new server. `buildary-product-link-ad` uploads the page's photos
+  from a coding agent instead of importing a link.
+- No API keys: sign-in is always the browser (OAuth); the key routes are gone from the guides.
+- `contracts/buildary-tools.json` is generated from Buildary's tool definitions (input and output schemas);
+  `scripts/snapshot_tools.py` is removed. `check_skills.py` checks result fields too and fails on retired tool
+  names and model ids.
+- Evals: price flows `direct`, `estimate_first`, `set` and `none`, `one_job` and `timeout_checks_jobs` in
+  `grade.py`; cases BC-01 to BC-20 and scenarios 1-22 rewritten for the new tools.
+
 ## 0.2.3
 
 - Swapping a real person in a video goes to Remake; a Seedance job that fails with input rejected is not retried with the same files.

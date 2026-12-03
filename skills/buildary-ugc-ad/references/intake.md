@@ -25,8 +25,8 @@ locks.
 
 A link to a social video (TikTok, Instagram, YouTube) cannot be analysed or imported. Ask the owner to add
 the video file to their Buildary library if it matters; never claim to have watched it from its title or
-thumbnail. A product page link can supply facts if you can read web pages; product images from it can be
-brought in with `import_from_url` when they are direct image links.
+thumbnail. A product page link can supply facts if you can read web pages; in a coding agent, product images
+from it can be downloaded and uploaded with `buildary_create_upload` (see `buildary-product-link-ad`).
 
 ## Camera arrangement
 
@@ -58,7 +58,9 @@ and accessory count from the photos.
 ## Real people
 
 A photo of a person the owner supplies for the ad is taken as theirs to use; do not ask about it. Never use a
-photo of a public figure. `seedance-25` refuses images showing a real person's face; use `kling-40` for them.
+photo of a public figure. Some video models refuse inputs that show a real person's face: pick a model that
+takes person references (`buildary_explore_models` `get` shows the roles), and if a job fails for that reason,
+switch model instead of retrying the same files.
 
 Output of intake: a keep/change map (words, creator, voice, wardrobe, location, handling, camera) and the
 planned video count, ready for the script.

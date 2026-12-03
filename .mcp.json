@@ -2,7 +2,7 @@
   "mcpServers": {
     "buildary": {
       "type": "http",
-      "url": "https://buildary.dev/api/agency/mcp"
+      "url": "https://mcp.buildary.dev/mcp"
     }
   }
 }

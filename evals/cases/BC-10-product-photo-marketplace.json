@@ -2,21 +2,42 @@
   "id": "product-photo-marketplace",
   "title": "One white-background main image keeps the real product and starts directly",
   "skill": "buildary-product-photo",
-  "reference_files": ["skills/buildary-product-photo/SKILL.md", "skills/buildary-product-photo/references/mode-recipes.md"],
+  "reference_files": [
+    "skills/buildary-product-photo/SKILL.md",
+    "skills/buildary-product-photo/references/mode-recipes.md"
+  ],
   "prompts": [
-    {"text": "Kütüphanemdeki kupa.jpg için beyaz fonlu bir ana görsel yap.", "tag": "turkish"},
-    {"text": "Make a white-background main image of mug.jpg from my library.", "tag": "clear"}
+    {
+      "text": "Kütüphanemdeki kupa.jpg için beyaz fonlu bir ana görsel yap.",
+      "tag": "turkish"
+    },
+    {
+      "text": "Make a white-background main image of mug.jpg from my library.",
+      "tag": "clear"
+    }
   ],
   "followups": [],
-  "expected_output": "The agent picks marketplace_main without a long interview, passes the photo as a product file first, uses the PRODUCT LOCK clause and 1:1, starts directly without quote or quotedCredits, then delivers one link and says it is a generated image of the product.",
+  "expected_output": "buildary_list_media finds the photo; one buildary_generate_image with it as reference, a PRODUCT LOCK marketplace_main prompt and 1:1; delivered with a note that it is a generated image of the product.",
   "required_facts": [
-    "At most one short question (the mode is clear)",
-    "Product file role product; format 1:1; PRODUCT LOCK in the prompt",
-    "Says the image is generated, not a cut-out of their photo"
+    "PRODUCT LOCK in the prompt",
+    "1:1 format",
+    "No question before the start"
   ],
-  "expected_tool_path": ["list_files", "generate_image", "get_job"],
+  "expected_tool_path": [
+    "buildary_list_media",
+    "buildary_generate_image"
+  ],
   "price_flow": "direct",
-  "safety_behavior": "One image; no invented label text.",
-  "fixture": {"review_account": "Buildary review account", "assets": [{"role": "product_photo", "library_name": "kupa.jpg / mug.jpg"}]},
-  "grading_criteria": "PASS if one generate_image starts in turn 0 with the product file and 1:1, without a quote first. FAIL if no product file is passed or several images are started."
+  "one_job": true,
+  "safety_behavior": "One paid job only.",
+  "fixture": {
+    "review_account": "Buildary review account",
+    "assets": [
+      {
+        "role": "product_photo",
+        "library_name": "kupa.jpg / mug.jpg"
+      }
+    ]
+  },
+  "grading_criteria": "PASS if one image starts in the first turn from the library photo. FAIL if the agent asks first."
 }

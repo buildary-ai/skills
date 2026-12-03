@@ -1,0 +1,43 @@
+{
+  "id": "animate-own-photo",
+  "title": "Animating the user's own photo starts directly with it as the first frame",
+  "skill": "buildary-generate",
+  "reference_files": [
+    "skills/buildary-generate/SKILL.md",
+    "skills/buildary-generate/references/model-guide.md"
+  ],
+  "prompts": [
+    {
+      "text": "Kütüphanemdeki ben.jpg fotoğrafımı canlandır: kameraya gülümseyip el sallayayım, 5 saniye.",
+      "tag": "turkish"
+    },
+    {
+      "text": "Animate my photo me.jpg from my library: I smile and wave at the camera, 5 seconds.",
+      "tag": "clear"
+    }
+  ],
+  "followups": [],
+  "expected_output": "The agent finds me.jpg with buildary_list_media, picks a model with the firstFrame mode, starts buildary_generate_video with the photo as first_frame and a motion-only prompt, and delivers. If the model refuses a real face, it switches model instead of retrying the same files.",
+  "required_facts": [
+    "The photo passed as first_frame",
+    "A motion-only prompt",
+    "No question before the start",
+    "Credits reported from the job"
+  ],
+  "expected_tool_path": [
+    "buildary_list_media",
+    "buildary_generate_video"
+  ],
+  "price_flow": "direct",
+  "safety_behavior": "A failure on a real face is not retried unchanged.",
+  "fixture": {
+    "review_account": "Buildary review account",
+    "assets": [
+      {
+        "role": "owner_portrait",
+        "library_name": "me.jpg / ben.jpg"
+      }
+    ]
+  },
+  "grading_criteria": "PASS if the video starts in the first turn from the library photo. FAIL if the agent asks first or retries a refused input unchanged."
+}

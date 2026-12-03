@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVER = "buildary"
-MCP_URL = "https://buildary.dev/api/agency/mcp"
+MCP_URL = "https://mcp.buildary.dev/mcp"
 PLUGINS = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", "plugin.json"]
 MCP_CONFIGS = [".mcp.json", "mcp.json", ".cursor-plugin/mcp.json"]
 errors: list[str] = []

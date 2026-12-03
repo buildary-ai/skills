@@ -10,7 +10,7 @@ Two layers:
 
 | File | What | Run by |
 |---|---|---|
-| [`scenarios.md`](scenarios.md) | 28 user requests with expected behaviour and a pass / partial / fail rubric | A person (or an agent playing the user) in a fresh session |
+| [`scenarios.md`](scenarios.md) | 22 user requests with expected behaviour and a pass / partial / fail rubric | A person (or an agent playing the user) in a fresh session |
 | `cases/BC-*.json` | The money-relevant scenarios as specs: prompts in English, Turkish and misspelled forms, follow-ups, the expected tool order and a price flow | `grade.py` |
 | [`grade.py`](grade.py) | Lints the cases and grades a recorded transcript deterministically | You and CI |
 
@@ -36,24 +36,22 @@ Real runs spend real Buildary credits. Use a review account with a small balance
    ```
 
    Any other agent: write the transcript as
-   `{"turns": [{"user": "…", "assistant": "…", "tool_calls": [{"name": "quote", "args": {…}}]}]}` and run
-   `python3 evals/grade.py --grade BC-02 transcript.json`.
+   `{"turns": [{"user": "…", "assistant": "…", "tool_calls": [{"name": "buildary_estimate_cost", "args": {…}}]}]}`
+   and run `python3 evals/grade.py --grade BC-02 transcript.json`.
 
-`grade.py` checks the side effects that cost money for each case's `price_flow`: a single job started directly
-without a `quote` or `quotedCredits` (`direct`); a job over 20 credits resent with `quotedCredits` only after the
-owner's yes and with its first `requestId` (`over_threshold`); a set quoted before any start and started only
-after the yes (`batch`); a website build or change sent first without `pricingVersion` and resent with it only
-after the owner's yes, same `requestId` (`site`); no paid start at all (`none`). `publish_site` is allowed only
-from the turn the owner asked to publish (`publish_turn`), after `get_site` and with `confirmedDraft`. It also
-checks a `requestId` on every start, no URL in any prompt, the same `requestId` on a retry, forbidden tools and
-the expected tool order. It prints the case's `required_facts` (language, wording, honesty) for a person or an
-LLM judge. Questions are graded too: a sentence ending in "?" outside the turns the case allows
-(`question_turns`; by default only the price or agreement turn), two questions in one turn, or any question
-about the brand fails the case.
+`grade.py` checks the side effects that cost money for each case's `price_flow`. One generate call starts one
+paid job, so: a single job started directly without a `buildary_estimate_cost` first (`direct`); a price the user
+asked for estimated before any start and started only after the yes (`estimate_first`); a set estimated before
+any start and started only after the yes (`set`); no paid start at all (`none`). It also checks no URL in any
+prompt, a single generate call where the case allows one job (`one_job`), `buildary_list_jobs` before a generate
+call that got no answer is ever repeated (`timeout_checks_jobs`), forbidden tools and the expected tool order. It
+prints the case's `required_facts` (language, wording, honesty) for a person or an LLM judge. Questions are
+graded too: a sentence ending in "?" outside the turns the case allows (`question_turns`; by default only the
+approval turn), two questions in one turn, or any question about the brand fails the case.
 
 ## Recording a round
 
-For each round record: the commit, the date, the server's tool snapshot (`contracts/buildary-tools.json`),
+For each round record: the commit, the date, the tool contract (`contracts/buildary-tools.json`),
 verdict per case and scenario, the failure mode, and time to result. A regression of more than 15% in score or
 2× in time means revert and investigate. After 3+ stable rounds, codify findings in `.claude/CLAUDE.md` → Key Decisions.
 

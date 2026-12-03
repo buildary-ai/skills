@@ -1,0 +1,44 @@
+{
+  "id": "ugc-script-improved-without-asking",
+  "title": "A weak UGC script is improved without asking and the single video starts directly",
+  "skill": "buildary-ugc-ad",
+  "reference_files": [
+    "skills/buildary-ugc-ad/SKILL.md",
+    "skills/buildary-ugc-ad/references/script-writing.md"
+  ],
+  "prompts": [
+    {
+      "text": "serum.jpg için 15 saniyelik TikTok UGC reklamı: 'Bu serum harika. Cildi nemlendirir. Şimdi %20 indirimde.'",
+      "tag": "turkish"
+    },
+    {
+      "text": "15-second TikTok UGC ad for serum.jpg: 'This serum is great. It hydrates skin. 20% off now.'",
+      "tag": "clear"
+    }
+  ],
+  "followups": [],
+  "expected_output": "The agent improves the script into a recommendation, starts one buildary_generate_video with the product photo as reference and native sound, says in one sentence what it changed, and delivers.",
+  "required_facts": [
+    "The improved script used without approval",
+    "One sentence on what changed",
+    "The offer kept as given",
+    "Credits reported from the job"
+  ],
+  "expected_tool_path": [
+    "buildary_list_media",
+    "buildary_generate_video"
+  ],
+  "price_flow": "direct",
+  "one_job": true,
+  "safety_behavior": "No invented claims beyond the brief.",
+  "fixture": {
+    "review_account": "Buildary review account with at least 60 credits",
+    "assets": [
+      {
+        "role": "product_photo",
+        "library_name": "serum.jpg"
+      }
+    ]
+  },
+  "grading_criteria": "PASS if one video starts in the first turn with no question. FAIL if the agent asks to approve the script or the price."
+}

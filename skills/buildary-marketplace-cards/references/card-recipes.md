@@ -1,7 +1,7 @@
 # Card recipes
 
-Write prompts in English. Every visible word is Turkish (or the listing's language) and goes in `exactText`,
-spelled exactly, including ç, ğ, ı, İ, ö, ş, ü. Check each card against `marketplace-rules.md` before you
+Write prompts in English. Every visible word is Turkish (or the listing's language) and goes in the prompt in
+double quotes, spelled exactly, including ç, ğ, ı, İ, ö, ş, ü. Check each card against `marketplace-rules.md` before you
 start it.
 
 ## Clauses
@@ -13,12 +13,13 @@ materials, colours, logo and every line of label text; no changes to the product
 CGI look, no heavy retouching.` Trendyol rejects images that look artificial; Hepsiburada rejects graphic
 drawings.
 
-## File roles
+## Files
 
-The owner's product photos (several angles welcome) → `product`, front view first. The product's own brand
-logo → `logo`, only on cards whose marketplace allows a logo (never on Hepsiburada). For cards after the main
-image, also pass the approved main image's output `fileId` as a second `product` file so the set stays
-consistent.
+Every file goes in `media` with role `reference`, in this order, and the prompt names each one: the owner's
+product photos (several angles welcome), front view first; the product's own brand logo, only on cards whose
+marketplace allows a logo (never on Hepsiburada). For cards after the main image, also pass the approved main
+image's job id as a further reference ("the third image is the approved main image of the same product") so
+the set stays consistent.
 
 ## Main image (`main_image`)
 
@@ -27,7 +28,7 @@ Front view, straight on, out of its packaging, centred, filling about [85 for Am
 most of the frame for Trendyol] percent of the frame, entirely inside it, one unit only. Soft even light, a
 faint natural contact shadow. No text, no logo overlay, no props, no frame, no watermark. [Photo realism]`
 
-Model `nano-banana-21`, `format` `1:1`. No `exactText`.
+A `premium` model with the `edit` mode, aspect ratio `1:1`. No text.
 
 ## Multi-angle (`multi_angle`)
 
@@ -44,12 +45,13 @@ background, sharp focus on [detail], [PRODUCT LOCK].`
 
 `Flat lay on a white background of exactly these items: [list from the owner]. [PRODUCT LOCK] Items evenly
 spaced, nothing else in frame.` Only items the owner confirms are in the box. On Trendyol, anything shown for
-clarity but not included must be labelled as not included (`exactText`, for example `Pakete dahil değildir`).
+clarity but not included must be labelled as not included (quoted in the prompt, for example
+"Pakete dahil değildir").
 
 ## Size card (`size_card`)
 
 `The product on a white background with thin dimension lines and the measurements written exactly as given.`
-Pass the measurements in `exactText` (for example `24 cm`, `12 cm`). Not for Hepsiburada (no text allowed).
+Quote the measurements in the prompt (for example "24 cm", "12 cm"). Not for Hepsiburada (no text allowed).
 
 ## Lifestyle (`lifestyle`)
 
@@ -60,17 +62,20 @@ main image here.
 ## Feature card (`infographic`)
 
 `Clean product card: the product on the [left / right] half on a light background; on the other half up to
-three short feature lines, each with a simple line icon, written exactly as given. [PRODUCT LOCK]` Model
-`sunburst-26`, `quality: "high"`, features in `exactText`, each line short and taken from the owner's facts.
+three short feature lines, each with a simple line icon, written exactly as given. [PRODUCT LOCK]` A `premium`
+model whose summary mentions text; the features quoted in the prompt, each line short and taken from the
+owner's facts.
 Trendyol: short text only, never price, discount, campaign, shipping or gift lines. Amazon TR: no claims,
 ratings or seller information. Hepsiburada: do not make this card.
 
 ## Set workflow
 
-1. Before any start, `quote` one card per distinct setting and tell the owner the set and its total once (with
-   the facts question, if a requested text card lacks them, in the same message). Wait for the yes.
-2. Make the main image first, then the other cards without stopping; each references the product photos and
-   the main image so the set stays consistent. Each start has its own `requestId` and `quotedCredits`.
+1. Before any start, `buildary_estimate_cost` one card per distinct setting and tell the owner the set, its
+   total and the balance once (with the facts question, if a requested text card lacks them, in the same
+   message). Wait for the yes.
+2. Make the main image first, wait until it is final, then the other cards without stopping; each references
+   the product photos and the main image so the set stays consistent. Each card is one
+   `buildary_generate_image` call.
 
 ## Reject and retake
 

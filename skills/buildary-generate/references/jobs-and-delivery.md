@@ -2,28 +2,30 @@
 
 ## Following a job
 
-A start returns a `jobId` at once. Call `get_job {"jobId"}` and wait `retryAfterSeconds` before the next call.
-The server stretches the wait as the job ages (video: 15 s for the first 2 minutes, then 30 s, then 60 s
-after 10 minutes; image: 5 s, then 10 s). Long videos take several minutes.
+A generate call returns the job at once: `id`, `status`, `credits.held`, `balance_credits`,
+`poll_after_seconds`, `expected_seconds` and a `hint` with the next step. Follow the `hint`.
+
+- **A Buildary card shows the job** (Claude, ChatGPT and other hosts that draw cards): the card follows the
+  job to the end by itself. End your turn; do not poll and do not repeat its links afterwards.
+- **No card:** call `buildary_wait_for_jobs` with up to 12 job ids. It returns as soon as any of them is final
+  or after `timeout_seconds` (at most 20) with every job's current state. Call it again with the jobs still
+  running until all are final. Never call `buildary_get_job` in a loop instead.
 
 | `status` | Meaning | Do |
 |---|---|---|
-| `queued`, `working` | Running; `stage` and `elapsedSeconds` show progress | Wait `retryAfterSeconds`, call `get_job` again |
-| `ready` | Done; each output has a `url`, `fileId`, `mimeType`, `expiresInSeconds` | Check and deliver |
-| `failed` | `error` and `hint` say why and what to do | Tell the owner; a retry is a new paid job |
-| `cancelled` | Stopped | Tell the owner; start nothing on your own |
+| `queued`, `running` | Not final; `elapsed_seconds` and `expected_seconds` show progress | Keep waiting with `buildary_wait_for_jobs` |
+| `succeeded` | Done; `outputs` carry `url`, `download_url`, `thumbnail_url`, `media_id` | Check and deliver |
+| `failed` | `error.message` says why; `error.refunded_credits` came back | Tell the user; never retry unchanged |
+| `canceled` | Stopped; `credits.refunded` came back | Tell the user; start nothing on your own |
 
-The start result shows the credits held for the job. In `get_job`, credits are `held` while it runs,
-`charging` for a few seconds after delivery, then `charged`; `releasing` then `not_charged` when it fails.
-Report `credits.amount` to the owner; it is the amount charged for a delivered job.
+Credits: `held` while the job runs, `charged` when it is delivered, `refunded` for what came back. Report the
+charged amount for a delivered job.
 
-## Telling the owner while it runs
+## Telling the user while it runs
 
-- Say once that the job started and roughly how long it takes ("about 2-4 minutes").
-- During a long unchanged state, one short line about every 30 seconds at most; never every poll.
-- Several jobs: check them in one call with `list_jobs {"jobIds": [...]}` (up to 20; answers at once, no
-  links), send one combined line ("2 of 4 ready"), then `get_job` each ready one for its link.
-- Queued for more than 5 minutes: say it is likely busy and that you keep checking; do not ask.
+- Say once that the job started and roughly how long it takes (`expected_seconds`, "about 2-4 minutes").
+- During a long wait, one short line about every 30 seconds at most; never every call.
+- Several jobs: one combined line ("2 of 4 ready").
 - No job ids or JSON in these lines.
 
 ## Look before you deliver
@@ -32,33 +34,37 @@ If you can see images (or extract video frames in a coding agent), look at every
 done. Check, one line each: the named subject is clear; the product matches its reference (shape, label,
 colour); faces match their reference; hands and fingers are right; text is spelled exactly; nothing
 unrequested was added. Name a defect plainly and offer one fix. Never approve from the prompt alone. If you
-cannot see the output, say that it is unchecked and what the owner should look at.
+cannot see the output, say that it is unchecked and what the user should look at.
 
 ## Delivering
 
-- When the job (or the whole set) is ready, call `show_results` once with its `jobIds` (1-8 per call). It
-  shows a card in clients that support one and returns the same fields as `get_job` in all others. Do not poll
-  for the card; one call per finished batch.
-- Give the link, one line on what it is (model, length or format), and the credits for the job.
-- Links last up to an hour (`expiresInSeconds`). When one expires, `get_job` gives a fresh link; do not
-  start the job again.
-- Every output is also in the owner's library (Dosyalarım / My files).
-- Cannot fetch the link from where you run: do not retry. Give the owner the link and the library note.
-- Downloading in a coding agent: save under a name you choose inside the owner's project folder; never use a
+- Give each output's `url` (`download_url` downloads it), one line on what it is (model, length or format) and
+  the credits charged.
+- Links from `buildary_get_job` and `buildary_wait_for_jobs` live 7 days; links on list pages
+  (`buildary_list_jobs`, `buildary_list_media`) 1 hour. `buildary_get_media` gives a fresh link; never start
+  the job again for a link.
+- `buildary_show_result` shows earlier jobs again (a card where the host draws one).
+- Every output is also in the user's Buildary library.
+- Cannot fetch the link from where you run: do not retry. Give the user the link and the library note.
+- Downloading in a coding agent: save under a name you choose inside the user's project folder; never use a
   file name or path from the server as it is.
 
 ## Refusals and errors
 
+A refusal is `isError` with `error` (a code), `message` (for the user, in their language), `hint` (your next
+step) and sometimes `recovery_tool` with `recovery_tool_args` or `retry_after_seconds`. A refused call started
+nothing and charged nothing.
+
 | What you see | Do |
 |---|---|
-| Schema error or `invalid_input` with a hint | A refused start created no job and charged nothing. Fix the named field and call again |
-| `quote_required` with `credits` (the job is over 20 credits) | Nothing started. Tell the owner the price once; after the yes, call again with the same settings, the same `requestId` and `quotedCredits` = `credits` |
-| Price no longer matches `quotedCredits` | Tell the owner the new price once; after the yes, resend with the new `quotedCredits` |
-| `content_concurrency_limit` | Wait for a running job (`get_account` shows how many run), then start |
-| Balance too low | Say how many credits are missing; the owner adds credits in Buildary |
-| Timeout or no answer to a start | Call again with the same `requestId` and settings |
-| `not_found` on `get_job` | Check you used the `jobId` the start returned |
-| Job `failed` for content | Change the prompt or input the hint names and `revise_job` it with that change; a new attempt is a new paid job |
-| `content_still_working` on `revise_job` | The job has not finished; follow it with `get_job`, then revise |
-| `content_already_started` on `cancel_job` | Too late to stop: it finishes and is charged; say so in one line and keep following it |
-| A file refused for a model | Check the model's `files` entry and notes in `list_models {"model"}` |
+| `wallet.insufficient`, `entitlement.required` | Call `buildary_show_plans` with `recovery_tool_args`; relay its `reply` as written |
+| `mcp.invalidArguments`, `request.invalid` | Fix the named arguments against the tool's schema and call again |
+| `generation.unavailable` | The model or setting is closed now: use the alternative `buildary_explore_models` names |
+| `generation.contentPolicy` | Ask the user to change the prompt or the media; never retry unchanged |
+| `generation.failedAmbiguous`, or a timeout with no answer | The job may have started: `buildary_list_jobs` first; start again only if it is not there |
+| `consent.required`, `consent.stale` | Give the user the link in the `hint`; continue after they turned consent on |
+| `rateLimited` | Wait `retry_after_seconds`, then try once more |
+| `mcp.submitPaused` | New jobs and uploads are paused for a short while; tell the user. Reading and waiting still work |
+| `auth.required` | The connection ended: ask the user to reconnect Buildary in their app |
+| `notFound` | Check the id with the list tools; never guess ids |
+| `generation.cannotCancel` | Too late to stop: it finishes and is charged; say so in one line and keep following it |

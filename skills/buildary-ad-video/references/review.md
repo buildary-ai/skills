@@ -33,10 +33,8 @@ retry count. Never resend an unchanged prompt.
 
 ## Delivery
 
-When the video (or every video of the set) is ready, call `show_results` once with all their `jobIds` (at most
-8 per call) so the owner watches them as a card in Claude and ChatGPT; do not poll `get_job` for the card.
-Then, for each video: the link (it expires within an hour; `get_job` gives a fresh one; the file is also in the
-owner's library), its label (`hook B: question / 9:16 / 15 s`), the model and resolution, the credits charged
+When the video (or every video of the set) is ready, give for each video: the link (it lives 7 days;
+`buildary_get_media` gives a fresh one; the file is also in the owner's library), its label (`hook B: question / 9:16 / 15 s`), the model and resolution, the credits charged
 (and the total against any budget), what you assumed, and short QA notes. In a coding agent, save downloads
 under names you choose (`spot-v1-9x16.mp4`). End with one plain line on what you can change ("I can change the
 opening, the music or make a square version if you like."), with no tool or setting names; start nothing.

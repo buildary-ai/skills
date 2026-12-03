@@ -12,7 +12,7 @@ Record each with a timestamp and accepted / rejected / unchecked:
 - **UGC feel:** a believable everyday situation and phone framing; no studio presentation, constant
   grinning, exaggerated shock or announcer voice.
 - **Words and voice:** the approved dialogue, language and pronunciation (brand names, prices, units);
-  natural pace and complete endings. Kling 4.0 makes its own sound: check that the speech is there.
+  natural pace and complete endings. Check that the speech is there at all.
 - **Lip sync and sound:** mouth matches speech; music, if planned, stays behind the voice and ends cleanly.
 - **Product:** the right SKU, proportions, materials, logo and label.
 - **Handling:** plausible contact and grip, correct hands, a believable camera holder, no duplicated or
@@ -39,7 +39,7 @@ approved. Never resend the same prompt unchanged hoping for better luck.
 
 ## Delivery
 
-Give: the link (it expires within an hour; `get_job` gives a fresh one; the file is also in the owner's
+Give: the link (it lives 7 days; `buildary_get_media` gives a fresh one; the file is also in the owner's
 library), length and format, the dialogue as it was generated, the credits charged, and the QA notes in two
 or three lines. In a coding agent, save downloads in the owner's project under a name you choose
 (`ugc-serum-v1.mp4`).

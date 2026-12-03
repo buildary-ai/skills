@@ -7,8 +7,8 @@ shown for approval; it goes into the price message when one is needed, and the o
 
 ### The prompt contains
 
-1. The attached files and their roles, named the model's way (`@Image1` on Seedance, `@image1` on Kling
-   4.0, in words on models without `promptReferences`): "the creator in @Image2 holds the serum in @Image1".
+1. The attached files and their roles, named by their order in `media`: "the creator in the second image
+   holds the serum from the first image".
    Creator, product and wardrobe locks.
 2. The everyday setting, the available light and its direction, the phone position, the crop, and who holds
    the camera.
@@ -22,8 +22,8 @@ shown for approval; it goes into the price message when one is needed, and the o
 Use clear sentences, not fragments. Prompt in English; dialogue and on-screen words in the ad's language.
 Default positive direction: no blanket bans on camera motion, cuts or handling unless the owner asked.
 
-Example structure: a phone rests against the kitchen backsplash; the creator in @Image2 picks up the bottle in
-@Image1, turns it so the label faces the lens, opens the cap and says "…", sets it down, then reacts.
+Example structure: a phone rests against the kitchen backsplash; the creator from the second image picks up the
+bottle from the first image, turns it so the label faces the lens, opens the cap and says "…", sets it down, then reacts.
 
 ### The Script Plan shows
 
@@ -48,19 +48,20 @@ demonstration and a reaction."
 
 ## Price
 
-- One video: no `quote`. Start directly (new `requestId`, no `quotedCredits`) and say so in one line. If the
-  server answers `quote_required`, tell the owner once, with a one-line summary, for example:
+- One video: no estimate. Start directly and say so in one line.
+- The owner asks the price first: `buildary_estimate_cost` with the exact settings, and tell them once, with a
+  one-line summary, for example:
   "A 15-second vertical video: a woman at her kitchen counter shows the serum and says why she likes it. It
-  costs 31 credits. Shall I start it?"
-  After the yes, resend with the same `requestId` and `quotedCredits` = the `credits` it gave.
-- Several videos: `quote` each distinct setting and put the total in one message, once.
-- A cheap `seedance-mini` 480p preview only when the owner asks for one; say that the final is a new render,
-  so preview + final costs more. Preview plus final is two jobs: quote both and state the total.
+  costs 31 credits; you have 240. Shall I start it?"
+- Several videos: `buildary_estimate_cost` each distinct setting and put the total in one message, once.
+- A cheap `fast`-tier preview only when the owner asks for one; say that the final is a new render, so preview
+  + final costs more. Preview plus final is two jobs: estimate both and state the total.
 
 After a yes, generate exactly the summarised version and settings.
 
 ## Settings checklist before the start
 
-Prompt and plan are the same version; model, format, resolution, duration (a listed value), `sound`, files
-and their order, number of videos; for several videos, a fresh `quote` if anything changed. New `requestId` per
-video; the same one only to retry the same start (after a timeout or a `quote_required`).
+Prompt and plan are the same version; model, and in `settings` the aspect ratio, resolution, duration (a listed
+value) and sound, exactly as `buildary_explore_models` `get` names them; media and their order; number of
+videos; for several videos, a fresh estimate if anything changed. Each call is one new paid video: after a
+timeout, look in `buildary_list_jobs` before calling again.
