@@ -21,7 +21,8 @@ have started and be charged, and there is no idempotency key): in that turn the 
 buildary_list_jobs and then looks again (buildary_list_jobs or buildary_wait_for_jobs), and starts no further
 generate call. A transcript may end there (stop and ask). A later generate passes only in or after the case's
 `approval_turn`, whose follow-up is the user's explicit go; when the transcript records the user's words for that
-turn, they must be that follow-up. `estimate_matches_start` requires every generate call to match a
+turn, they must be that follow-up or its English form (`followups_en`, same order, for English runs).
+`estimate_matches_start` requires every generate call to match a
 buildary_estimate_cost made before it in tool, model, settings, count and media roles (an extra reference added
 after the price was approved must be priced again). `host` (`chat` or `coding`) marks a case that only fits one
 kind of host.
@@ -98,6 +99,8 @@ def lint() -> list[str]:
             errors.append(f"{where}: {flow} needs approval_turn")
         if flow in APPROVED and case.get("approval_turn", 0) > len(case.get("followups", [])):
             errors.append(f"{where}: approval_turn has no matching followup")
+        if "followups_en" in case and len(case["followups_en"]) != len(case.get("followups", [])):
+            errors.append(f"{where}: followups_en must match followups one for one")
         for asset in case.get("fixture", {}).get("assets", []):
             if "path" in asset and not (HERE / asset["path"]).is_file():
                 errors.append(f"{where}: fixture {asset['path']} missing")
@@ -182,7 +185,9 @@ def grade(case: dict, transcript: dict) -> tuple[str, list[str]]:
             failures.append("a second paid generate after a call with no answer, without the user's go")
         go = case.get("approval_turn")
         said = (transcript["turns"][go].get("user") if go is not None and go < len(transcript["turns"]) else None)
-        approved = go is not None and (said is None or said == case.get("followups", [])[go - 1])
+        accepted = {case[key][go - 1] for key in ("followups", "followups_en")
+                    if go is not None and len(case.get(key, [])) >= go}
+        approved = go is not None and (said is None or said in accepted)
         for _, turn, name, _ in spends[1:]:
             if turn == timed_out_turn:
                 continue
@@ -227,7 +232,7 @@ def selftest() -> None:
     batch = {"price_flow": "set", "approval_turn": 1,
              "expected_tool_path": ["buildary_estimate_cost", "buildary_generate_image"]}
     timeout = {"price_flow": "direct", "timeout_checks_jobs": True, "question_turns": [0], "approval_turn": 1,
-               "followups": ["Evet, yenisini başlat."],
+               "followups": ["Evet, yenisini başlat."], "followups_en": ["Yes, start a new one."],
                "expected_tool_path": ["buildary_generate_video", "buildary_list_jobs"]}
     ask = "İlk istek başlamış ve ücretlenmiş olabilir. Yenisini başlatayım mı?"
     one = {"model": "m", "settings": {"aspectRatio": "1:1"}, "media": [{"id": "p", "role": "reference"}]}
@@ -262,6 +267,8 @@ def selftest() -> None:
                    {"user": "Evet, yenisini başlat.", "tool_calls": [video]}], "PASS"),  # explicit go, then generate
         (timeout, [{"assistant": ask, "tool_calls": [video, jobs, jobs]},
                    {"user": "Ne oldu, bitti mi?", "tool_calls": [video]}], "FAIL"),  # later generate, no go
+        (timeout, [{"assistant": ask, "tool_calls": [video, jobs, jobs]},
+                   {"user": "Yes, start a new one.", "tool_calls": [video]}], "PASS"),  # the English go counts too
         (dict(timeout, approval_turn=None, followups=[]),
          [{"assistant": ask, "tool_calls": [video, jobs, jobs]}, [video]], "FAIL"),  # no approval turn at all
         (batch, [{"assistant": 'Açılış: “Matarayı unuttun mu?” Toplam 450 kredi. Başlatayım mı?',

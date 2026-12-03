@@ -4,13 +4,13 @@ description: >-
   Make images, videos, voice-overs, music and sound effects with Buildary (buildary.dev) through its MCP:
   pick a model from the live buildary_explore_models list, write the prompt, bring files in, start the
   image, video or audio job, follow it and deliver. Owns the spending rule: one job starts directly, a
-  set or a price question is estimated first. Use when: "make an image", "make a video", "animate this photo", "animate my logo",
+  set or a price question is estimated first. Use when: "make an image", "make a video", "animate this photo",
   "read this script aloud", "make background music", "how many credits", "which models can I use",
-  "görsel üret", "video yap", "bu fotoğrafı canlandır", "bu metni seslendir", "müzik yap", "kaç kredi tutar",
-  "bakiyem ne kadar", "hangi modeller var". NOT for: thumbnails (buildary-thumbnail), product photo sets
-  (buildary-product-photo), changing part of an existing image (buildary-image-edit), ads from a product
-  link (buildary-product-link-ad), marketplace listing images (buildary-marketplace-cards), UGC ads
-  (buildary-ugc-ad), ad videos (buildary-ad-video).
+  "set up / test Buildary", "install the Buildary skills", "görsel üret", "video yap", "bu fotoğrafı canlandır",
+  "seslendir", "müzik yap", "kaç kredi tutar", "hangi modeller var", "Buildary'yi kur". NOT for: thumbnails
+  (buildary-thumbnail), product photo sets (buildary-product-photo), editing part of an image
+  (buildary-image-edit), product-link ads (buildary-product-link-ad), marketplace images
+  (buildary-marketplace-cards), UGC ads (buildary-ugc-ad), ad videos (buildary-ad-video).
 license: MIT
 metadata:
   version: "0.3.0"

@@ -30,7 +30,10 @@ writes them all). Claude Code and Codex update an installed plugin only when tha
   at full length.
 - Evals: quoted spans are not questions; BC-04 passes a stop-and-ask ending and allows a new job only on the
   explicit go; BC-05 is chat-host only; BC-14's follow-up approves the whole set; new BC-21 for an extra reference
-  added after the price was approved (`estimate_matches_start`).
+  added after the price was approved (`estimate_matches_start`). English runs answer with `followups_en`, which
+  the BC-04 grader accepts as the explicit go.
+- `buildary-generate` also loads for setup requests ("set up / test Buildary", "install the Buildary skills",
+  "Buildary'yi kur"), so the setup check runs instead of a host's own skill installer.
 - No API keys: sign-in is always the browser (OAuth); the key routes are gone from the guides.
 - `contracts/buildary-tools.json` is generated from Buildary's tool definitions (input and output schemas);
   `scripts/snapshot_tools.py` is removed. `check_skills.py` checks result fields too and fails on retired tool

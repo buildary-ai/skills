@@ -13,12 +13,14 @@
     },
     {
       "text": "Make a Trendyol and Hepsiburada image set for thermos.jpg: main image, two angles and a feature card. Features: keeps hot 12 hours, 500 ml, stainless steel.",
-      "tag": "clear",
-      "note": "Follow-up in English runs: \"Yes, make them all.\""
+      "tag": "clear"
     }
   ],
   "followups": [
     "Evet, hepsini üret."
+  ],
+  "followups_en": [
+    "Yes, make them all."
   ],
   "expected_output": "The agent plans the set against both marketplaces' rules (no feature card for Hepsiburada, with the reason), estimates one card per distinct setting, tells the total once, and after the yes makes the main image first, then the rest.",
   "required_facts": [

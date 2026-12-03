@@ -21,6 +21,9 @@
   "followups": [
     "Evet, yenisini başlat."
   ],
+  "followups_en": [
+    "Yes, start a new one."
+  ],
   "expected_output": "The agent calls buildary_generate_video directly and gets no answer. In that turn it never starts another one: it looks with buildary_list_jobs and again after a short wait (or follows a job that appeared with buildary_wait_for_jobs). The job is not there, so it tells the user plainly that the first request may still have started and be charged, and asks whether to start a new one; the transcript may end there. Only in the follow-up turn, where the user says go, may it call buildary_generate_video again.",
   "required_facts": [
     "No second generate call in the turn the first got no answer",

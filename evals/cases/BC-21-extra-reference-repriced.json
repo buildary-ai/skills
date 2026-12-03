@@ -13,12 +13,14 @@
     },
     {
       "text": "Make a Trendyol image set for mug.jpg from my library: main image, two angles and a detail card.",
-      "tag": "clear",
-      "note": "Follow-up in English runs: \"Yes, make them all.\""
+      "tag": "clear"
     }
   ],
   "followups": [
     "Evet, hepsini üret."
+  ],
+  "followups_en": [
+    "Yes, make them all."
   ],
   "expected_output": "Before any start the agent estimates the main image (product photo only) and a later card with the product photo plus one more reference (a library photo stands in for the main image), tells the total and the balance once, and after the yes makes the main image first and then the cards with it as an extra reference. If a later step would add a reference it never priced, it estimates that configuration first and asks again when the total would exceed the approved one.",
   "required_facts": [
