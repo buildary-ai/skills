@@ -57,18 +57,21 @@ Every `buildary_generate_image` call holds credits and starts one paid job; ther
 - Estimate exactly the configuration you will run: the same model, settings, `count` and media, every extra
   reference included (a later step's output used as a reference, a logo, a first frame). If a later step adds a
   reference or changes a setting after the yes, estimate that configuration before starting it, and if the total
-  would then exceed what the owner approved, ask again first.
+  would then exceed what the owner approved, ask again first. On every call that follows an approval, pass that
+  call's approved price as `max_credits`: above it nothing is held or started and the refusal carries the new
+  quote to ask about.
 - The owner asks the price: answer with `buildary_estimate_cost` and start nothing.
-- A refusal naming `buildary_show_plans` (credits or plan): call it with `recovery_tool_args` and relay its
-  `reply` as written.
-- `affordable` false with a `credits` number means the balance is short: call `buildary_show_plans`. A closure
-  (`credits` null, for example `reason` `settingClosed`) is not about money: take the named `alternative` or
+- Plans: when a refusal names `buildary_show_plans` (credits or plan), an estimate has `requires_plan`, or
+  `affordable` is false with `credits` and no `requires_plan` (the balance is short), call `buildary_show_plans`
+  (with `recovery_tool_args`, or `plan` set to `requires_plan`) and answer the user from its `reply`, keeping its
+  prices, dates and links exact. An estimate without `credits` is a closure, not money: use its alternative or
   another listed setting, never the plans.
-- Never call the generate tool again to check on a job. A call that timed out or got no answer may still have
-  started and may be charged: never start another one on your own. Look in `buildary_list_jobs`, and again after a
-  short wait (follow anything that appeared with `buildary_wait_for_jobs`); if the job is still not there, tell
-  the user plainly that the first request may still have started and be charged, and start a new one only when
-  they say so.
+- Never call the generate tool again to check on a job. Give every generate call a new `idempotency_key` (a UUID).
+  A call that timed out or got no answer may still have started and may be charged: repeat it exactly, with the
+  same key, and it returns the first job (`replayed: true`) with nothing held again. Never start a call with a new
+  key on your own; if the lost call had no key, look in `buildary_list_jobs`, and again after a short wait (follow
+  anything that appeared with `buildary_wait_for_jobs`), and if the job is still not there, tell the user plainly
+  that the first request may still have started and be charged, and start a new one only when they say so.
 - Report the credits each job shows (`credits.charged`).
 
 ## Intake gates
@@ -94,10 +97,10 @@ smug, charisma, confusion, determination, disgust.
 
 ## Getting the files in
 
-Faces and logos must be media ids: `buildary_list_media` for the owner's Buildary library (no name search: page
-with `cursor` until the `title` matches; never pass a `query`), or in a coding agent `buildary_create_upload`
-(purpose `imageReference`) → PUT the bytes → `buildary_confirm_upload`. A photo attached to a chat app cannot be
-passed to the tool: ask the owner to add it to their Buildary library.
+Faces and logos must be media ids: `buildary_list_media` for the owner's Buildary library (its `query` finds an
+item by words in its title, prompt, model or file name), or in a coding agent `buildary_create_upload` (purpose
+`imageReference`) → PUT the bytes → `buildary_confirm_upload`. A photo attached to a chat app cannot be passed to
+the tool: ask the owner to add it to their Buildary library.
 
 ## Concept gate
 
@@ -181,11 +184,10 @@ lists. The prompt contract above is the whole prompt.
   when the model lacks it; say which).
 - A poster or event announcement (afiş, duyuru) is not a thumbnail: that is `buildary-generate`.
 
-Leave `media` out when there are no references. For a variant set, one call per distinct prompt; keep the
-same media and settings and vary only the concept, expression or camera-take line. Follow the jobs by their
-`hint`: end the turn when a Buildary card shows them, otherwise `buildary_wait_for_jobs` until all are final.
-Keep each output's link and job id privately: the link is delivered, the job id is the source for later
-edits.
+Leave `media` out when there are no references. For a variant set, one call per distinct prompt; keep the same
+media and settings and vary only the concept, expression or camera-take line. Follow the jobs with
+`buildary_wait_for_jobs` until all are final. Keep each output's link and job id privately: the link is delivered,
+the job id is the source for later edits.
 
 ## Post-render gate
 

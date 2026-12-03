@@ -56,17 +56,21 @@ is no confirmation step.
 - Estimate exactly the configuration you will run: the same model, settings, `count` and media, every extra
   reference included (a later step's output used as a reference, a logo, a first frame). If a later step adds a
   reference or changes a setting after the yes, estimate that configuration before starting it, and if the total
-  would then exceed what the owner approved, ask again first.
-- A refusal naming `buildary_show_plans` (credits or plan): call it with `recovery_tool_args` and relay its
-  `reply` as written.
-- `affordable` false with a `credits` number means the balance is short: call `buildary_show_plans`. A closure
-  (`credits` null, for example `reason` `settingClosed`) is not about money: take the named `alternative` or
+  would then exceed what the owner approved, ask again first. On every call that follows an approval, pass that
+  call's approved price as `max_credits`: above it nothing is held or started and the refusal carries the new
+  quote to ask about.
+- Plans: when a refusal names `buildary_show_plans` (credits or plan), an estimate has `requires_plan`, or
+  `affordable` is false with `credits` and no `requires_plan` (the balance is short), call `buildary_show_plans`
+  (with `recovery_tool_args`, or `plan` set to `requires_plan`) and answer the user from its `reply`, keeping its
+  prices, dates and links exact. An estimate without `credits` is a closure, not money: use its alternative or
   another listed setting, never the plans.
-- Uploads are free. Never call a generate tool again to check on a job; A call that timed out or got no answer may
-  still have started and may be charged: never start another one on your own. Look in `buildary_list_jobs`, and
-  again after a short wait (follow anything that appeared with `buildary_wait_for_jobs`); if the job is still not
-  there, tell the user plainly that the first request may still have started and be charged, and start a new one
-  only when they say so.
+- Uploads are free. Never call a generate tool again to check on a job; Give every generate call a new
+  `idempotency_key` (a UUID). A call that timed out or got no answer may still have started and may be charged:
+  repeat it exactly, with the same key, and it returns the first job (`replayed: true`) with nothing held again.
+  Never start a call with a new key on your own; if the lost call had no key, look in `buildary_list_jobs`, and
+  again after a short wait (follow anything that appeared with `buildary_wait_for_jobs`), and if the job is still
+  not there, tell the user plainly that the first request may still have started and be charged, and start a new
+  one only when they say so.
 - Report the credits each job shows (`credits.charged`).
 
 ## 1. Read the page
@@ -94,8 +98,8 @@ conflict, use the product section of the page over reviews and recommendations, 
   `upload_url` with the returned headers → `buildary_confirm_upload`. Its `id` is the media id. Delete the
   temporary files afterwards.
 - **Chat app:** you cannot upload. Ask the owner to save the photos and add them to their Buildary library, then
-  find them with `buildary_list_media` (no name search: page with `cursor` until the `title` matches; never pass a
-  `query`).
+  find them with `buildary_list_media` (its `query` finds an item by words in its title, prompt, model or file
+  name).
 - Uploads need the owner's media consent: a refusal with `consent.required` carries the link to give them.
 - Look at each photo if you can, and keep only the ones that show the real product clearly.
 - The page link itself is never a file and never goes into a tool.
@@ -117,13 +121,12 @@ in words and pass its photos as `media`.
 
 ## 4. Check and deliver
 
-Follow each job by its `hint`: end the turn when a Buildary card shows it, otherwise `buildary_wait_for_jobs`
-until it is final. If you can see the result, compare the product with the photos (shape, label, colour) and
-check every word of the copy. Deliver the link, the fact sheet the ad was built on, the credits for the job,
-and anything the owner should check before publishing, written as statements ("Check that the mug colour
-matches yours."): nothing waits on an answer, so do not phrase the checks as questions. End with one plain
-line on what you can change ("I can make it longer, change the mood or add a headline if you like."), with no
-tool or setting names.
+Follow each job with `buildary_wait_for_jobs` until it is final. If you can see the result, compare the product
+with the photos (shape, label, colour) and check every word of the copy. Deliver the link, the fact sheet the ad
+was built on, the credits for the job, and anything the owner should check before publishing, written as
+statements ("Check that the mug colour matches yours."): nothing waits on an answer, so do not phrase the checks
+as questions. End with one plain line on what you can change ("I can make it longer, change the mood or add a
+headline if you like."), with no tool or setting names.
 
 ## Reference files
 

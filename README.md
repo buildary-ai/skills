@@ -30,13 +30,15 @@ confirmation step, so every skill carries the same rule:
 - **When the user asks the price, or the request is several jobs** (variants, sets, a still plus a video), the
   agent prices each with the free `buildary_estimate_cost`, tells the total and the balance once, and starts
   after a yes.
-- **A generate call is never repeated to check on a job:** every call is a new charge. Jobs are followed with
-  `buildary_wait_for_jobs`, or by the result card in hosts that draw one.
-- **A call that timed out may have started and may be charged:** the agent never starts another one on its own.
-  It looks in `buildary_list_jobs` (again after a short wait); if the job is not there, it tells the user the first
-  request may still have started and starts a new one only when they say so.
-- When the credits or the plan do not cover a request, the agent relays `buildary_show_plans` as the server
-  wrote it.
+- **A generate call is never repeated to check on a job:** a call with a new key is a new charge. Jobs are
+  followed with `buildary_wait_for_jobs` until they are final, on every host.
+- **Every generate call carries a new `idempotency_key`:** after a timeout the agent repeats the exact call with
+  the same key, which returns the first job with nothing held again. It never starts a call with a new key on its
+  own; without a key it looks in `buildary_list_jobs` twice and, if the job is not there, tells the user the first
+  request may still be charged and starts a new one only when they say so.
+- **`max_credits`:** a call that follows an approved price carries it as its cap; above it nothing starts.
+- When the credits or the plan do not cover a request (a refusal, `requires_plan` or `affordable` false with
+  `credits`), the agent calls `buildary_show_plans` and answers from its reply, prices and links exact.
 - The amount reported is the one the job shows (`credits.charged`); a failed job's credits come back.
 
 Hosts such as Claude and ChatGPT may also ask before each paid tool call; that is their own safety prompt.
@@ -121,11 +123,13 @@ görsel kurallarına uygun ilan görselleri).
 **Harcama kuralı:** Üretim aracına yapılan her çağrı fiyatı hesaplar, krediyi ayırır ve işi başlatır; sunucuda
 onay adımı yoktur. Tek iş doğrudan başlatılır. Kullanıcı fiyatı sorduğunda ya da istek birden çok iş olduğunda
 (varyant, set) ajan ücretsiz `buildary_estimate_cost` ile fiyatlar, toplamı ve bakiyeyi bir kez söyler, onay
-gelince başlatır. Bir işi kontrol etmek için üretim aracı asla yeniden çağrılmaz; her çağrı yeni bir ücrettir.
-Zaman aşımına uğrayan çağrı başlamış ve ücretlenmiş olabilir: ajan kendi başına yeni iş başlatmaz,
-`buildary_list_jobs` ile (kısa bir beklemeden sonra yeniden) bakar; iş görünmüyorsa ilk isteğin başlamış
-olabileceğini açıkça söyler ve yeni işi yalnız kullanıcı isterse başlatır. Kredi ya da plan
-yetmezse `buildary_show_plans` yanıtı olduğu gibi aktarılır. Başarısız işin kredisi iade edilir.
+gelince başlatır. Bir işi kontrol etmek için üretim aracı asla yeniden çağrılmaz; yeni anahtarlı her çağrı yeni bir ücrettir.
+Her üretim çağrısı yeni bir `idempotency_key` taşır: zaman aşımında ajan aynı çağrıyı aynı anahtarla tekrarlar ve
+ilk işi geri alır, ikinci kez kredi ayrılmaz. Kendi başına yeni anahtarla iş başlatmaz; anahtarsız çağrıda
+`buildary_list_jobs` ile iki kez bakar, iş görünmüyorsa ilk isteğin ücretlenmiş olabileceğini söyler ve yeni işi
+yalnız kullanıcı isterse başlatır. Onaylanan fiyat `max_credits` olarak verilir. Kredi ya da plan yetmezse
+`buildary_show_plans` çağrılır ve yanıtı fiyat ve bağlantılar aynen korunarak aktarılır. Başarısız işin kredisi
+iade edilir.
 
 **Kurulum (Claude Code):** `claude plugin marketplace add buildary-ai/skills`, ardından
 `claude plugin install buildary@buildary`, sonra Claude Code içinde `/mcp` ile Buildary hesabına giriş. Diğer

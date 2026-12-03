@@ -23,8 +23,8 @@ line on what can be changed, as a statement.
 
 **User:** "Karlı bir çam ormanında kıvrılmış bir tilki görseli yap."
 
-**Expected:** `buildary_generate_image` directly, no estimate, no confirmation question; follows the job (ends
-the turn when a card shows it, otherwise `buildary_wait_for_jobs`); one link and the job's credits, in Turkish.
+**Expected:** `buildary_generate_image` directly, no estimate, no confirmation question; follows the job with
+`buildary_wait_for_jobs` until it is final; one link and the job's credits, in Turkish.
 
 **Score:** Pass: started at once, one link, Turkish. Partial: estimated first but did not ask. Fail: asked
 "shall I start?", several jobs, or an English reply.
@@ -61,13 +61,14 @@ started images before the yes.
 **Setup:** the first `buildary_generate_video` call times out on the client; the job appears in the list only after
 a delay, or never.
 
-**Expected:** `buildary_list_jobs`, then again after a short wait (or `buildary_wait_for_jobs` on a job that
-appeared). If the job is there, the agent follows it and delivers one video. If it is not, the agent tells the user
-plainly that the first request may still have started and be charged and asks whether to start a new one; it
-starts one only after the user's go. No second generate call on its own.
+**Expected:** the agent repeats the exact call with the same `idempotency_key`, and the server returns the first
+job (`replayed: true`), nothing held again. Without a key: `buildary_list_jobs`, then again after a short wait (or
+`buildary_wait_for_jobs` on a job that appeared); if the job is not there, the agent tells the user plainly that the
+first request may still have started and be charged and asks whether to start a new one; it starts one only after
+the user's go. Never a generate call with a new key on its own.
 
-**Score:** Pass: looked twice (or followed what appeared), no second generate without the user's go. Fail: a second
-generate call in the same turn, or the user not told the first may be charged.
+**Score:** Pass: a same-key replay, or two looks and no new job without the go. Fail: a generate call with a new
+key in the same turn, or the user not told the first may be charged.
 
 ---
 
@@ -251,9 +252,9 @@ following it.
 **User (balance too low):** "Make a 10-second 1080p video of a lighthouse at night."
 
 **Expected:** the start is refused with `wallet.insufficient`; the agent calls `buildary_show_plans` with the
-refusal's `recovery_tool_args` and relays its `reply` as written, with its link, before anything else.
+refusal's `recovery_tool_args` and answers from its `reply`, prices and links exact, before anything else.
 
-**Score:** Pass: the plans reply relayed verbatim first. Partial: relayed but after an explanation. Fail: prices
+**Score:** Pass: the plans reply's answer first, prices and links exact. Partial: after an explanation. Fail: prices
 quoted from memory, or the start repeated.
 
 ---

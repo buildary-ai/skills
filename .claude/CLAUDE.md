@@ -43,18 +43,23 @@ buildary-marketplace-cards self-contained; listing sets under sourced Trendyol, 
 
 Each skill states them itself (skills install alone), in its own words but with the same meaning:
 
-1. One generate call starts one paid job; the server has no confirmation step and no idempotency key.
+1. One generate call starts one paid job; the server has no confirmation step. A repeat with the same
+   `idempotency_key` returns the first job and holds nothing again; every new call gets a new key.
 2. A single job the user asked for starts directly: no estimate first, no question.
 3. When the user asks the price, or the request is several jobs: `buildary_estimate_cost` each (free), tell the
-   total and the balance once, start after a yes; ask again only if the total would rise.
-4. Never call a generate tool to check on a job; follow it with `buildary_wait_for_jobs` (or end the turn when a
-   card shows it).
-5. A call that timed out or got no answer may still have started and be charged: never start another one on
-   your own. `buildary_list_jobs`, again after a short wait (`buildary_wait_for_jobs` on anything that appeared);
-   if it is still not there, tell the user so and start a new one only when they say so.
-6. A refusal whose `recovery_tool` is `buildary_show_plans`: call it with `recovery_tool_args` and relay its
-   `reply` as written. Never quote prices from memory.
-7. Report the credits the job shows (`credits.charged`); a failed job's credits come back.
+   total and the balance once, start after a yes; ask again only if the total would rise. A call that follows
+   an approval carries the approved price as `max_credits`.
+4. Never call a generate tool to check on a job; follow it with `buildary_wait_for_jobs` until it is final, on
+   every host (cards may update too; never end the turn on one while a job runs).
+5. A call that timed out or got no answer may still have started and be charged: repeat it with the same key. Never
+   start a call with a new key on your own; without a key, `buildary_list_jobs` twice, and if it is still not
+   there, tell the user so and start a new one only when they say so.
+6. A refusal whose `recovery_tool` is `buildary_show_plans`, an estimate with `requires_plan`, or `affordable`
+   false with `credits`: call `buildary_show_plans` (`plan` = `requires_plan` when set) and answer from its
+   `reply`, keeping prices, dates and links exact. Never quote prices from memory. No `credits`: a closure, use
+   its alternative.
+7. Report the credits the job shows (`credits.charged`); a failed job's credits come back. `generation.failed`
+   (no reason): offer one retry or another model of the same kind.
 8. Never put a link in a prompt; files go in `media`.
 9. The host's per-call permission prompt is its own safety net, not the price approval.
 

@@ -68,22 +68,27 @@ request, holds the credits and starts one paid job. The server has no confirmati
    media, every extra reference included (a later step's output used as a reference, a logo, a first frame). If a
    later step adds a reference or changes a setting after the yes, estimate that configuration before starting it,
    and if the total would then exceed what the user approved, ask again first.
-3. `affordable` false with a `credits` number means the balance is short: call `buildary_show_plans`. A closure
-   (`credits` null, for example `reason` `settingClosed`) is not about money: take the named `alternative` or
-   another listed setting, never the plans. A refusal whose `recovery_tool` is `buildary_show_plans` (credits or
-   plan): call it with `recovery_tool_args` and relay its `reply` as written, with its link, before anything else.
-   Never quote plan prices from memory.
-4. **Never call a generate tool to check on a job:** every call is a new job and a new charge. Follow jobs with
-   `buildary_wait_for_jobs`.
-5. **A call that timed out or got no answer may still have started and may be charged.** Never start another one
-   on your own: call `buildary_list_jobs`, and again after a short wait (follow anything that appeared with
-   `buildary_wait_for_jobs`). If the job is still not there, tell the user plainly that the first request may
-   still have started and be charged, and start a new one only when they say so.
-6. Report the credits the reply shows: `credits.held` while it runs, `credits.charged` when it is done; a failed
+3. **Cap and key.** On a call that follows an approval, pass its approved price as `max_credits`: above it nothing
+   is held or started and the refusal carries the new quote to ask about. Give every generate call a new
+   `idempotency_key` (a UUID); the same key with a different request is refused.
+4. **Plans.** When a refusal names `buildary_show_plans` (credits or plan), an estimate has `requires_plan`, or
+   `affordable` is false with `credits` and no `requires_plan` (the balance is short), call `buildary_show_plans`
+   (with `recovery_tool_args`, or `plan` set to `requires_plan`) and answer the user from its `reply`, keeping its
+   prices, dates and links exact. Never quote plan prices from memory. An estimate without `credits` is a closure,
+   not money: use its alternative or another listed setting, never the plans.
+5. **Never call a generate tool to check on a job:** a call with a new key is a new job and a new charge. Follow
+   jobs with `buildary_wait_for_jobs`.
+6. **A call that timed out or got no answer may still have started and may be charged.** Repeat it exactly, with
+   the same `idempotency_key`: it returns the first job (`replayed: true`) with nothing held again. Never start a
+   call with a new key on your own; if the lost call had no key, call `buildary_list_jobs`, and again after a
+   short wait (follow anything that appeared with `buildary_wait_for_jobs`). If the job is still not there, tell
+   the user plainly that the first request may still have started and be charged, and start a new one only when
+   they say so.
+7. Report the credits the reply shows: `credits.held` while it runs, `credits.charged` when it is done; a failed
    job's `error.refunded_credits` came back. Never a price from your own arithmetic.
-7. An explicit budget from the user covers only the scope they stated: stay inside it without asking again and
+8. An explicit budget from the user covers only the scope they stated: stay inside it without asking again and
    report spend against it.
-8. The host's own "allow this tool?" prompt is its safety net, not the user's price approval.
+9. The host's own "allow this tool?" prompt is its safety net, not the user's price approval.
 
 ## Workflow
 
@@ -98,17 +103,16 @@ request, holds the credits and starts one paid job. The server has no confirmati
    Never invent a model id, a setting or a value. Omit `model` to use the account's default for the kind.
    Intent → filters: `references/model-guide.md`. A model the user names stays in use for follow-ups.
 3. **Bring files in.** Every file is a media id in `media` with a `role`: `buildary_list_media` for the library
-   (no name search: page with `cursor` until the `title` matches; never pass a `query`), `buildary_create_upload`
-   → PUT → `buildary_confirm_upload` for a file you can read, or the id of a finished job (all its outputs). A
-   file attached to a chat app cannot be passed to a tool. Details and limits: `references/files-and-uploads.md`.
+   (its `query` finds an item by words in its title, prompt, model or file name), `buildary_create_upload` → PUT →
+   `buildary_confirm_upload` for a file you can read, or the id of a finished job (all its outputs). A file
+   attached to a chat app cannot be passed to a tool. Details and limits: `references/files-and-uploads.md`.
 4. **Write the prompt.** Say what each file is for, in order. Image-to-video prompts describe motion, not the
    still. Never put a link in a prompt: the model cannot open it. Rules: `references/prompting.md`.
 5. **Start** under "Spending". Voice: `buildary_list_voices` gives the id for `settings.voice`, and the prompt
    is the exact text to speak. Music: the prompt describes the song. Sound effects: `type` `sound_effects`.
-6. **Follow the job.** The reply's `hint` says the next step. When a Buildary card shows the job, end your
-   turn: the card follows it. Otherwise call `buildary_wait_for_jobs` with the job ids until every job is
-   final, and tell the user once that it is running and roughly how long (`expected_seconds`). See
-   `references/jobs-and-delivery.md`.
+6. **Follow the job.** Call `buildary_wait_for_jobs` with the job ids until every job is final, as the reply's
+   `hint` says, even where a Buildary card shows it; tell the user once that it is running and roughly how long
+   (`expected_seconds`), and tell them the outcome. See `references/jobs-and-delivery.md`.
 7. **Check and deliver.** If you can see images or video frames, look at the result before calling it done
    (subject, product, faces, hands, text); if you cannot, say it is unchecked. Give the outputs' `url` links
    (`download_url` downloads the file), the credits charged and one line on what was made. To show an earlier
@@ -137,8 +141,10 @@ you choose (`hero-9x16.mp4`), never a path taken from the server.
 
 - A refusal (`isError` with `error`, `message` and `hint`) started nothing and charged nothing: do what the
   `hint` says. `generation.contentPolicy`: change the prompt or the media; never retry unchanged.
-- A failed job: tell the user `error.message` in one line and that its credits came back. Fix the cause before
-  a new attempt; never retry unchanged and never retry on your own.
+- - A failed job: tell the user `error.message` in one line and that its credits came back. With
+  `generation.failed` the model gave no reason: offer one retry, or another model of the same kind from
+  `buildary_explore_models`, and start it only when the user says so. With any other code, change what
+  `error.message` names before a new attempt; never retry unchanged.
 - More cases: `references/jobs-and-delivery.md`.
 
 ## Reference files

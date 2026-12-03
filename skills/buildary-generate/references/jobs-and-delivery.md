@@ -2,20 +2,21 @@
 
 ## Following a job
 
-A generate call returns the job at once: `id`, `status`, `credits.held`, `balance_credits`,
-`poll_after_seconds`, `expected_seconds` and a `hint` with the next step. Follow the `hint`.
+A generate call returns the job at once: `id`, `status`, `credits.held`, `balance_credits`, `poll_after_seconds`,
+`expected_seconds`, `replayed` (true when the call repeated an earlier `idempotency_key` and nothing was held
+again) and a `hint` with the next step. Follow the `hint`.
 
-- **A Buildary card shows the job** (Claude, ChatGPT and other hosts that draw cards): the card follows the
-  job to the end by itself. End your turn; do not poll and do not repeat its links afterwards.
-- **No card:** call `buildary_wait_for_jobs` with up to 12 job ids. It returns as soon as any of them is final
-  or after `timeout_seconds` (at most 20) with every job's current state. Call it again with the jobs still
-  running until all are final. Never call `buildary_get_job` in a loop instead.
+- **Follow every running job, on every host:** call `buildary_wait_for_jobs` with up to 12 job ids. It returns as
+  soon as any of them is final or after `timeout_seconds` (at most 20) with every job's current state. Call it
+  again with the jobs still running until all are final, then tell the user the outcome. A Buildary card may also
+  update where the host draws one, but never end the turn on it while a job runs. Never call `buildary_get_job` in
+  a loop instead.
 
 | `status` | Meaning | Do |
 |---|---|---|
 | `queued`, `running` | Not final; `elapsed_seconds` and `expected_seconds` show progress | Keep waiting with `buildary_wait_for_jobs` |
-| `succeeded` | Done; `outputs` carry `url`, `download_url`, `thumbnail_url`, `media_id` | Check and deliver |
-| `failed` | `error.message` says why; `error.refunded_credits` came back | Tell the user; never retry unchanged |
+| `succeeded` | Done; `outputs` carry `url`, `download_url`, `thumbnail_url`, `media_id` | Check and deliver; if a Buildary card already shows it, do not repeat the links |
+| `failed` | `error.message` says why; `error.refunded_credits` came back | Tell the user. `error.code` `generation.failed` (no reason given): offer one retry, or another model of the same kind, and start it only on the user's go. Any other code: change what `error.message` names; never retry unchanged |
 | `canceled` | Stopped; `credits.refunded` came back | Tell the user; start nothing on your own |
 
 Credits: `held` while the job runs, `charged` when it is delivered, `refunded` for what came back. Report the
@@ -57,11 +58,13 @@ nothing and charged nothing.
 
 | What you see | Do |
 |---|---|
-| `wallet.insufficient`, `entitlement.required` | Call `buildary_show_plans` with `recovery_tool_args`; relay its `reply` as written |
-| `mcp.invalidArguments`, `request.invalid` | Fix the named arguments against the tool's schema and call again |
+| `wallet.insufficient`, `entitlement.required` | Call `buildary_show_plans` with `recovery_tool_args`; answer from its `reply`, keeping prices, dates and links exact |
+| A refusal for `max_credits` | Nothing was held or started; it carries the quote in credits. Tell the user the new price and go on only after their yes |
+| The same `idempotency_key` with a different request | Refused: a new request needs a new key |
+| `mcp.invalidArguments`, `request.invalid` | Fix what the refusal names (an unknown setting key, a stale cursor: start again from the first page) and call again |
 | `generation.unavailable` | The model or setting is closed now: use the alternative `buildary_explore_models` names |
 | `generation.contentPolicy` | Ask the user to change the prompt or the media; never retry unchanged |
-| `generation.failedAmbiguous`, or a timeout with no answer | The job may have started and may be charged. Never start another one on your own: `buildary_list_jobs`, again after a short wait, and `buildary_wait_for_jobs` on anything that appeared. Still not there: tell the user the first request may still have started and be charged; start a new one only when they say so |
+| `generation.failedAmbiguous`, or a timeout with no answer | The job may have started and may be charged. Repeat the exact call with the same `idempotency_key`: it returns the first job (`replayed: true`), nothing held again. Never start a call with a new key on your own. Without a key: `buildary_list_jobs`, again after a short wait, and `buildary_wait_for_jobs` on anything that appeared; still not there, tell the user the first request may still have started and be charged, and start a new one only when they say so |
 | `consent.required`, `consent.stale` | Give the user the link in the `hint`; continue after they turned consent on |
 | `rateLimited` | Wait `retry_after_seconds`, then try once more |
 | `mcp.submitPaused` | New jobs and uploads are paused for a short while; tell the user. Reading and waiting still work |

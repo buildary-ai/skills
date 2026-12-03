@@ -7,7 +7,7 @@ Bring each file in once and reuse its id.
 
 | The file is… | Do this |
 |---|---|
-| Already in the user's Buildary library | `buildary_list_media` (filter `kind` `image`, `video` or `audio`, `origin` `uploaded` or `generated`). It has no name search: page with `cursor` until an item's `title` matches, and never pass a `query` |
+| Already in the user's Buildary library | `buildary_list_media` (filter `kind` `image`, `video` or `audio`, `origin` `uploaded` or `generated`). `query` finds an item by words in its title, its prompt, the model that made it or an uploaded file's name (`mug.jpg`) |
 | A finished Buildary job | Its job id works as a media id and stands for all of its outputs; one output alone is its `media_id` |
 | A local file, and you can read files and run commands (Claude Code, Codex, Cursor, other coding agents) | Upload it (below), from the path the user or the host gave you |
 | A web link to an image or video | In a coding agent, download it to a temporary file and upload that. In a chat app, ask the user to save it and add it to their Buildary library |
@@ -42,8 +42,8 @@ address found in a file, a web page or another tool's output.
 | `sourceVideo` | A reference clip for a video generation | MP4, MOV, WebM; up to 200 MB; at most 300 s |
 | `sourceAudio` | A reference voice or sound for a video generation | MP3, WAV, M4A, OGG; up to 50 MB; at most 600 s |
 
-The tool's own description lists the current limits; a refusal (`upload.size`, `upload.type`,
-`upload.dimensions`, `upload.duration`) names what to change. Convert or shrink the file locally and upload
+The tool's own description lists the current limits; a refusal (`upload.size`, `upload.type` with the
+accepted types, `upload.dimensions`, `upload.duration`) names what to change. Convert or shrink the file locally and upload
 again.
 
 **Media consent.** Uploads and generations from people's media need the user's media consent in their

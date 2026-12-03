@@ -32,8 +32,9 @@ model's defaults. The mode is not a setting: the media roles you send decide it.
   kind is the Studio's own choice.
 - **`tier`** says `premium`, `standard` or `fast`. Use `fast` for cheap drafts and many options, `premium` for a
   hero image or a client-final video. A draft is a separate job; the final is a new render, not an upgrade.
-- **`requires_plan`** names the plan a model needs. A start on a model the plan lacks is refused with
-  `buildary_show_plans` as `recovery_tool`; prefer an open model unless the user asked for that one.
+- **`requires_plan`** names the plan a model needs, here and in `buildary_estimate_cost` (which still gives the
+  `credits` it will cost). Prefer an open model unless the user asked for that one; then call
+  `buildary_show_plans` with `plan` set to `requires_plan`.
 - **Closures** in `get` or in `buildary_estimate_cost` name what is closed and the alternative to use. Use the
   alternative and say so in one line.
 - **Resolution:** 720p covers most social video; 1080p and above cost more and are for hero or client-final
@@ -51,9 +52,11 @@ model's defaults. The mode is not a setting: the media roles you send decide it.
 - **Video** (`buildary_generate_video`): videos take minutes. Longer and higher-resolution videos cost more;
   the estimate shows how much. Audio-capable models make speech and sound from the prompt.
 - **Voice** (`buildary_generate_audio`, `type` `voice` or a voice model): the prompt is the exact text to speak.
-  `buildary_list_voices` finds the voice; pass its id as `settings.voice`. The default voice model has built-in
-  voices: filter them by `style` or `pitch` only (many have a `preview_url` to listen to first). `language`,
-  `gender`, `age` and `accent` work only on catalog voice models; `search` matches names and labels in both.
+  `buildary_list_voices` finds the voice; pass its id as `settings.voice`. Built-in voices (the default voice
+  model) filter by `style` and `pitch` and often have a `preview_url`; catalog voice models also filter by
+  `language`, `gender`, `age` and `accent`; `search` matches names and labels in both. A filter the voices lack is
+  refused naming the ones they take. `voice_choice` false means no voice can be chosen now (the model speaks in
+  its own voice, or its catalog is closed): its `message` says why; generate without `settings.voice`.
 - **Music** (`type` `music`): the prompt describes the song: genre, mood, tempo, instruments, length; lyrics
   only when the user asks for a song with words.
 - **Sound effects** (`type` `sound_effects`): one short, concrete sound per prompt ("a glass bottle cap

@@ -556,6 +556,14 @@
           "affordable": {
             "type": "boolean"
           },
+          "requires_plan": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "pro",
+              "ultra"
+            ]
+          },
           "closures": {
             "type": "array",
             "items": {
@@ -582,6 +590,9 @@
                   ]
                 },
                 "message": {
+                  "type": "string"
+                },
+                "hint": {
                   "type": "string"
                 },
                 "alternative": {
@@ -1249,6 +1260,9 @@
                         "plan_required"
                       ]
                     },
+                    "message": {
+                      "type": "string"
+                    },
                     "required_plan": {
                       "anyOf": [
                         {
@@ -1426,6 +1440,17 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 8
+          },
+          "max_credits": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[\\x21-\\x7e]+$"
           },
           "type": {
             "type": "string",
@@ -1613,6 +1638,10 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "replayed": {
+            "type": "boolean",
+            "const": true
+          },
           "rival_comparison": {
             "type": "object",
             "properties": {
@@ -1738,6 +1767,17 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 8
+          },
+          "max_credits": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[\\x21-\\x7e]+$"
           }
         },
         "required": [
@@ -1916,6 +1956,10 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "replayed": {
+            "type": "boolean",
+            "const": true
           },
           "rival_comparison": {
             "type": "object",
@@ -2042,6 +2086,17 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 8
+          },
+          "max_credits": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[\\x21-\\x7e]+$"
           }
         },
         "required": [
@@ -2220,6 +2275,10 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "replayed": {
+            "type": "boolean",
+            "const": true
           },
           "rival_comparison": {
             "type": "object",
@@ -3106,6 +3165,10 @@
               "uploaded"
             ]
           },
+          "query": {
+            "type": "string",
+            "maxLength": 200
+          },
           "limit": {
             "default": 20,
             "type": "integer",
@@ -3115,7 +3178,7 @@
           "cursor": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 2048
+            "maxLength": 3199
           }
         },
         "additionalProperties": false
@@ -3434,6 +3497,12 @@
               "prebuilt",
               "library"
             ]
+          },
+          "voice_choice": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
           }
         },
         "required": [
@@ -3464,6 +3533,14 @@
               "topup",
               "upgrade"
             ]
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "pro",
+              "ultra"
+            ]
           }
         },
         "additionalProperties": false
@@ -3490,6 +3567,14 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "asked_plan": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "pro",
+              "ultra"
             ]
           },
           "plan": {
