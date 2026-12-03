@@ -49,7 +49,9 @@ Each skill states them itself (skills install alone), in its own words but with 
    total and the balance once, start after a yes; ask again only if the total would rise.
 4. Never call a generate tool to check on a job; follow it with `buildary_wait_for_jobs` (or end the turn when a
    card shows it).
-5. A call that timed out may have started: `buildary_list_jobs` before trying again.
+5. A call that timed out or got no answer may still have started and be charged: never start another one on
+   your own. `buildary_list_jobs`, again after a short wait (`buildary_wait_for_jobs` on anything that appeared);
+   if it is still not there, tell the user so and start a new one only when they say so.
 6. A refusal whose `recovery_tool` is `buildary_show_plans`: call it with `recovery_tool_args` and relay its
    `reply` as written. Never quote prices from memory.
 7. Report the credits the job shows (`credits.charged`); a failed job's credits come back.

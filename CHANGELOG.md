@@ -12,8 +12,9 @@ writes them all). Claude Code and Codex update an installed plugin only when tha
   `buildary_wait_for_jobs` or the result card to follow jobs.
 - Spending rule for a server with no confirmation step: a single job starts directly; a price the user asks for
   and every set are estimated with `buildary_estimate_cost` and approved once; a generate call is never repeated
-  to check on a job, and a call that got no answer is looked for in `buildary_list_jobs` first; credit and plan
-  refusals relay `buildary_show_plans`.
+  to check on a job; after a call that got no answer the agent never starts another one on its own: it looks in
+  `buildary_list_jobs` twice and, if the job is not there, tells the user the first request may still be charged
+  and starts a new one only on their go; credit and plan refusals relay `buildary_show_plans`.
 - `buildary-generate` adds voice-overs, music and sound effects (`buildary_generate_audio`,
   `buildary_list_voices`) and records missing capabilities with `buildary_get_more_tools`.
 - Removed: `buildary-website` (no site tools on the new server) and the Remake reference (no Remake tool yet).

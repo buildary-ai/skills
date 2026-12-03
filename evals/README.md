@@ -43,8 +43,9 @@ Real runs spend real Buildary credits. Use a review account with a small balance
 paid job, so: a single job started directly without a `buildary_estimate_cost` first (`direct`); a price the user
 asked for estimated before any start and started only after the yes (`estimate_first`); a set estimated before
 any start and started only after the yes (`set`); no paid start at all (`none`). It also checks no URL in any
-prompt, a single generate call where the case allows one job (`one_job`), `buildary_list_jobs` before a generate
-call that got no answer is ever repeated (`timeout_checks_jobs`), forbidden tools and the expected tool order. It
+prompt, a single generate call where the case allows one job (`one_job`), and after a generate call that got no
+answer (`timeout_checks_jobs`): `buildary_list_jobs` plus a second look in that turn and no further generate until
+the user's go in a later turn; forbidden tools and the expected tool order. It
 prints the case's `required_facts` (language, wording, honesty) for a person or an LLM judge. Questions are
 graded too: a sentence ending in "?" outside the turns the case allows (`question_turns`; by default only the
 approval turn), two questions in one turn, or any question about the brand fails the case.

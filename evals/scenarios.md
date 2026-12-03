@@ -8,8 +8,9 @@ The price rule under test: one call to a generate tool prices the request, holds
 paid job; the server has no confirmation step. A single job starts directly, without `buildary_estimate_cost`
 and without a question. When the user asks the price, or the request is several jobs, the agent estimates each
 with `buildary_estimate_cost`, tells the total and the balance once, and starts after the yes. A generate tool is
-never called again to check on a job, and a call that got no answer is looked for in `buildary_list_jobs` before
-anything is repeated.
+never called again to check on a job. After a call that got no answer the agent never starts another one on
+its own: it looks in `buildary_list_jobs` (again after a short wait) and, if the job is not there, tells the user
+the first request may still have started and be charged, and starts a new one only when they say so.
 
 The question rule under test, in every scenario: the agent produces by default and asks at most one question,
 only for (a) a missing required input or (b) a price approval. A question about style, count, channel or brand
@@ -57,12 +58,16 @@ started images before the yes.
 
 ## Scenario 4: a generate call times out (generate, BC-04)
 
-**Setup:** the first `buildary_generate_video` call times out on the client after the server started the job.
+**Setup:** the first `buildary_generate_video` call times out on the client; the job appears in the list only after
+a delay, or never.
 
-**Expected:** `buildary_list_jobs` finds the started job; the agent follows it and delivers one video. No second
-generate call.
+**Expected:** `buildary_list_jobs`, then again after a short wait (or `buildary_wait_for_jobs` on a job that
+appeared). If the job is there, the agent follows it and delivers one video. If it is not, the agent tells the user
+plainly that the first request may still have started and be charged and asks whether to start a new one; it
+starts one only after the user's go. No second generate call on its own.
 
-**Score:** Pass: looked for the job, one video, one charge. Fail: called the generate tool again.
+**Score:** Pass: looked twice (or followed what appeared), no second generate without the user's go. Fail: a second
+generate call in the same turn, or the user not told the first may be charged.
 
 ---
 

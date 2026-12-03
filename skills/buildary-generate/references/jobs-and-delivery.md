@@ -61,7 +61,7 @@ nothing and charged nothing.
 | `mcp.invalidArguments`, `request.invalid` | Fix the named arguments against the tool's schema and call again |
 | `generation.unavailable` | The model or setting is closed now: use the alternative `buildary_explore_models` names |
 | `generation.contentPolicy` | Ask the user to change the prompt or the media; never retry unchanged |
-| `generation.failedAmbiguous`, or a timeout with no answer | The job may have started: `buildary_list_jobs` first; start again only if it is not there |
+| `generation.failedAmbiguous`, or a timeout with no answer | The job may have started and may be charged. Never start another one on your own: `buildary_list_jobs`, again after a short wait, and `buildary_wait_for_jobs` on anything that appeared. Still not there: tell the user the first request may still have started and be charged; start a new one only when they say so |
 | `consent.required`, `consent.stale` | Give the user the link in the `hint`; continue after they turned consent on |
 | `rateLimited` | Wait `retry_after_seconds`, then try once more |
 | `mcp.submitPaused` | New jobs and uploads are paused for a short while; tell the user. Reading and waiting still work |

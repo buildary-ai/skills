@@ -56,8 +56,11 @@ Every `buildary_generate_image` call holds credits and starts one paid job; ther
 - The owner asks the price: answer with `buildary_estimate_cost` and start nothing.
 - A refusal naming `buildary_show_plans` (credits or plan): call it with `recovery_tool_args` and relay its
   `reply` as written.
-- Never call the generate tool again to check on a job. A call that timed out may have started: look in
-  `buildary_list_jobs` before trying again.
+- Never call the generate tool again to check on a job. A call that timed out or got no answer may still have
+  started and may be charged: never start another one on your own. Look in `buildary_list_jobs`, and again after a
+  short wait (follow anything that appeared with `buildary_wait_for_jobs`); if the job is still not there, tell
+  the user plainly that the first request may still have started and be charged, and start a new one only when
+  they say so.
 - Report the credits each job shows (`credits.charged`).
 
 ## Modes

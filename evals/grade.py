@@ -15,9 +15,11 @@ rule in every skill's Spending section):
     set             several jobs: an estimate before any start, no start before the approval turn
     none            no paid start at all
 
-On top: no prompt contains a URL, forbidden tools stay unused, the expected tool order holds, `one_job` allows
-a single generate call, and `timeout_checks_jobs` requires buildary_list_jobs between a generate call that got
-no answer and any further generate call (a repeat would start and charge a second job).
+On top: no prompt contains a URL, forbidden tools stay unused, the expected tool order holds, and `one_job` allows
+a single generate call. `timeout_checks_jobs` is the rule for a generate call that got no answer (it may still
+have started and be charged, and there is no idempotency key): in that turn the agent looks with
+buildary_list_jobs and then looks again (buildary_list_jobs or buildary_wait_for_jobs), and starts no further
+generate call; a new one is allowed only in a later turn, after the user's go.
 
 Questions (the "produce first" rule): the agent may ask at most one question, and only in the turns the case
 allows (`question_turns`; by default the approval turn of an estimate_first or set case, otherwise none). A
@@ -158,10 +160,15 @@ def grade(case: dict, transcript: dict) -> tuple[str, list[str]]:
 
     if case.get("one_job") and len(spends) > 1:
         failures.append(f"one paid job only: {len(spends)} generate calls, each a new charge")
-    if case.get("timeout_checks_jobs") and len(spends) > 1:
-        between = names[spends[0][0] + 1:spends[1][0]]
-        if "buildary_list_jobs" not in between:
-            failures.append("a generate call that got no answer is repeated without buildary_list_jobs first")
+    if case.get("timeout_checks_jobs") and spends:
+        first_index, timed_out_turn = spends[0][0], spends[0][1]
+        same_turn = [name for i, (turn, name, _) in enumerate(calls) if i > first_index and turn == timed_out_turn]
+        if any(name in SPENDING for name in same_turn):
+            failures.append("a second paid generate after a call with no answer, without the user's go")
+        looks = [name for name in same_turn if name in ("buildary_list_jobs", "buildary_wait_for_jobs")]
+        if not looks or looks[0] != "buildary_list_jobs" or len(looks) < 2:
+            failures.append("after a call with no answer: buildary_list_jobs, then a second look "
+                            "(buildary_list_jobs again or buildary_wait_for_jobs)")
     for tool in case.get("forbidden_tools", []):
         if tool in names:
             failures.append(f"forbidden tool {tool} was called")
@@ -185,7 +192,8 @@ def selftest() -> None:
              "expected_tool_path": ["buildary_estimate_cost", "buildary_generate_video"]}
     batch = {"price_flow": "set", "approval_turn": 1,
              "expected_tool_path": ["buildary_estimate_cost", "buildary_generate_image"]}
-    timeout = {"price_flow": "direct", "timeout_checks_jobs": True, "expected_tool_path": []}
+    timeout = {"price_flow": "direct", "timeout_checks_jobs": True, "question_turns": [0],
+               "expected_tool_path": ["buildary_generate_video", "buildary_list_jobs"]}
     edit = {"price_flow": "direct", "one_job": True, "expected_tool_path": ["buildary_generate_image"],
             "forbidden_tools": ["buildary_generate_video"]}
     stop = {"price_flow": "none", "expected_tool_path": ["buildary_cancel_job", "buildary_wait_for_jobs"]}
@@ -200,9 +208,14 @@ def selftest() -> None:
         (batch, [[est], [image, image]], "PASS"),            # estimated, asked, started
         (batch, [[est, image]], "FAIL"),                     # started a set before the yes
         (batch, [[], [image]], "FAIL"),                      # set never estimated
-        (timeout, [[video, jobs, video]], "PASS"),           # looked for the job before trying again
+        (timeout, [[video, jobs, video]], "FAIL"),           # an empty list is no proof: no new job without a go
         (timeout, [[video, video]], "FAIL"),                 # repeated the paid call blindly
-        (timeout, [[video, wait]], "PASS"),                  # found it and followed it
+        (timeout, [[video, jobs]], "FAIL"),                  # looked only once
+        (timeout, [[video, jobs, wait]], "PASS"),            # found it and followed it
+        (timeout, [{"assistant": "İlk istek başlamış ve ücretlenmiş olabilir. Yenisini başlatayım mı?",
+                    "tool_calls": [video, jobs, jobs]}, [video]], "PASS"),  # told the user, new job only after the go
+        (timeout, [{"assistant": "İlk istek başlamış olabilir. Yenisini başlatayım mı?",
+                    "tool_calls": [video, jobs, jobs, video]}, []], "FAIL"),  # asked, then started anyway
         (edit, [[image]], "PASS"),
         (edit, [[image, image]], "FAIL"),                    # called the generate tool again to check
         (edit, [[video]], "FAIL"),

@@ -63,5 +63,7 @@ After a yes, generate exactly the summarised version and settings.
 
 Prompt and plan are the same version; model, and in `settings` the aspect ratio, resolution, duration (a listed
 value) and sound, exactly as `buildary_explore_models` `get` names them; media and their order; number of
-videos; for several videos, a fresh estimate if anything changed. Each call is one new paid video: after a
-timeout, look in `buildary_list_jobs` before calling again.
+videos; for several videos, a fresh estimate if anything changed. Each call is one new paid video. After a timeout or a lost reply
+never start another one on your own: look in `buildary_list_jobs`, again after a short wait, and follow what appeared
+with `buildary_wait_for_jobs`; if nothing appeared, tell the user the first request may still have started and be
+charged, and start a new one only when they say so.

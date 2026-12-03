@@ -67,8 +67,10 @@ request, holds the credits and starts one paid job. The server has no confirmati
    anything else. Never quote plan prices from memory.
 4. **Never call a generate tool to check on a job:** every call is a new job and a new charge. Follow jobs with
    `buildary_wait_for_jobs`.
-5. **A call that timed out or got no answer may have started a job.** Call `buildary_list_jobs` and look for it
-   before generating again; repeating the request starts and charges a second job.
+5. **A call that timed out or got no answer may still have started and may be charged.** Never start another one
+   on your own: call `buildary_list_jobs`, and again after a short wait (follow anything that appeared with
+   `buildary_wait_for_jobs`). If the job is still not there, tell the user plainly that the first request may
+   still have started and be charged, and start a new one only when they say so.
 6. Report the credits the reply shows: `credits.held` while it runs, `credits.charged` when it is done; a failed
    job's `error.refunded_credits` came back. Never a price from your own arithmetic.
 7. An explicit budget from the user covers only the scope they stated: stay inside it without asking again and

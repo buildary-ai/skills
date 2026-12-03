@@ -32,7 +32,9 @@ confirmation step, so every skill carries the same rule:
   after a yes.
 - **A generate call is never repeated to check on a job:** every call is a new charge. Jobs are followed with
   `buildary_wait_for_jobs`, or by the result card in hosts that draw one.
-- **A call that timed out may have started:** the agent looks in `buildary_list_jobs` before trying again.
+- **A call that timed out may have started and may be charged:** the agent never starts another one on its own.
+  It looks in `buildary_list_jobs` (again after a short wait); if the job is not there, it tells the user the first
+  request may still have started and starts a new one only when they say so.
 - When the credits or the plan do not cover a request, the agent relays `buildary_show_plans` as the server
   wrote it.
 - The amount reported is the one the job shows (`credits.charged`); a failed job's credits come back.
@@ -120,7 +122,9 @@ görsel kurallarına uygun ilan görselleri).
 onay adımı yoktur. Tek iş doğrudan başlatılır. Kullanıcı fiyatı sorduğunda ya da istek birden çok iş olduğunda
 (varyant, set) ajan ücretsiz `buildary_estimate_cost` ile fiyatlar, toplamı ve bakiyeyi bir kez söyler, onay
 gelince başlatır. Bir işi kontrol etmek için üretim aracı asla yeniden çağrılmaz; her çağrı yeni bir ücrettir.
-Zaman aşımına uğrayan çağrı başlamış olabilir: ajan önce `buildary_list_jobs` ile bakar. Kredi ya da plan
+Zaman aşımına uğrayan çağrı başlamış ve ücretlenmiş olabilir: ajan kendi başına yeni iş başlatmaz,
+`buildary_list_jobs` ile (kısa bir beklemeden sonra yeniden) bakar; iş görünmüyorsa ilk isteğin başlamış
+olabileceğini açıkça söyler ve yeni işi yalnız kullanıcı isterse başlatır. Kredi ya da plan
 yetmezse `buildary_show_plans` yanıtı olduğu gibi aktarılır. Başarısız işin kredisi iade edilir.
 
 **Kurulum (Claude Code):** `claude plugin marketplace add buildary-ai/skills`, ardından

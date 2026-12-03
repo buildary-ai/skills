@@ -51,5 +51,7 @@ A yes covers exactly the summarised plan. Silence is not approval.
 
 Prompt and plan versions match; model, and in `settings` the aspect ratio, resolution, a listed duration and
 sound exactly as `buildary_explore_models` `get` names them; media in order; for a set, the estimate for those
-exact settings. Each call is one new paid video: after a timeout, look in `buildary_list_jobs` before calling
-again.
+exact settings. Each call is one new paid video. After a timeout or a lost reply
+never start another one on your own: look in `buildary_list_jobs`, again after a short wait, and follow what appeared
+with `buildary_wait_for_jobs`; if nothing appeared, tell the user the first request may still have started and be
+charged, and start a new one only when they say so.
