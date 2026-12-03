@@ -53,9 +53,16 @@ Every `buildary_generate_image` call holds credits and starts one paid job; ther
 - Several images for one request (3 shots, a carousel, an ad pack, catalog SKUs): before any start,
   `buildary_estimate_cost` (free) once per distinct setting, multiply, tell the owner once with the balance
   ("5 lifestyle shots, 10 credits"), wait for a yes, then start each without asking again.
+- Estimate exactly the configuration you will run: the same model, settings, `count` and media, every extra
+  reference included (a later step's output used as a reference, a logo, a first frame). If a later step adds a
+  reference or changes a setting after the yes, estimate that configuration before starting it, and if the total
+  would then exceed what the owner approved, ask again first.
 - The owner asks the price: answer with `buildary_estimate_cost` and start nothing.
 - A refusal naming `buildary_show_plans` (credits or plan): call it with `recovery_tool_args` and relay its
   `reply` as written.
+- `affordable` false with a `credits` number means the balance is short: call `buildary_show_plans`. A closure
+  (`credits` null, for example `reason` `settingClosed`) is not about money: take the named `alternative` or
+  another listed setting, never the plans.
 - Never call the generate tool again to check on a job. A call that timed out or got no answer may still have
   started and may be charged: never start another one on your own. Look in `buildary_list_jobs`, and again after a
   short wait (follow anything that appeared with `buildary_wait_for_jobs`); if the job is still not there, tell
@@ -127,11 +134,11 @@ their description and say it is not their real product.
 
 ## Getting the product in
 
-The product photo must be a media id: `buildary_list_media` for the owner's Buildary library, or in a coding
-agent `buildary_create_upload` (purpose `imageReference`, JPEG, PNG or WebP up to 20 MB) → PUT the bytes →
-`buildary_confirm_upload`. A photo attached to a chat app cannot be passed to the tool: ask the owner to add it
-to their Buildary library. Use the angles you are given; a set of other angles from one photo is generated,
-so say so instead of asking for more.
+The product photo must be a media id: `buildary_list_media` for the owner's Buildary library (no name search: page
+with `cursor` until the `title` matches; never pass a `query`), or in a coding agent `buildary_create_upload`
+(purpose `imageReference`, JPEG, PNG or WebP up to 20 MB) → PUT the bytes → `buildary_confirm_upload`. A photo
+attached to a chat app cannot be passed to the tool: ask the owner to add it to their Buildary library. Use the
+angles you are given; a set of other angles from one photo is generated, so say so instead of asking for more.
 
 ## Building the request
 

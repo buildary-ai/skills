@@ -55,11 +55,18 @@ Video is where the money goes: duration, resolution and model multiply the price
 - **Several jobs for one request** (variants, hooks, a still plus a video, a preview plus a final):
   `buildary_estimate_cost` each distinct setting first, show the plan with the total once and wait for a yes.
   Then run the whole plan without asking again; ask again only if the total would rise.
+- Estimate exactly the configuration you will run: the same model, settings, `count` and media, every extra
+  reference included (a later step's output used as a reference, a logo, a first frame). If a later step adds a
+  reference or changes a setting after the yes, estimate that configuration before starting it, and if the total
+  would then exceed what the owner approved, ask again first.
 - **Improved script, no approval step:** use your improved version; keep the owner's text exactly only when
   they said so. After the job starts, say in one short sentence what you changed.
 - An explicit budget from the owner: stay inside it and report spend against it.
 - A refusal naming `buildary_show_plans` (credits or plan): call it with `recovery_tool_args` and relay its
   `reply` as written.
+- `affordable` false with a `credits` number means the balance is short: call `buildary_show_plans`. A closure
+  (`credits` null, for example `reason` `settingClosed`) is not about money: take the named `alternative` or
+  another listed setting, never the plans.
 - The host's "allow this tool?" prompt is not the price approval.
 - Never call the generate tool again to check on a video: every call is a new charge. A call that timed out or got
   no answer may still have started and may be charged: never start another one on your own. Look in
@@ -118,13 +125,14 @@ Video is where the money goes: duration, resolution and model multiply the price
 | Exact opening frame | `mode` `firstFrame` | The prompt describes motion only |
 | Cheap check of motion and timing | `fast` tier, lowest resolution | A separate generation; the final is a new render. Only when someone will review it |
 
-1080p and above cost much more; use them for hero or client-final masters. One call can hold several timed
-shots and keeps product, voice and sound consistent; the trade-off is that one bad shot means re-rendering the
-whole call. There is no stitching or music-mixing tool: put music, voice-over and shot changes inside the
-model prompt, or, in a coding agent with ffmpeg, join separately generated clips locally and say that you did.
-A separate music bed or voice-over can be made with `buildary_generate_audio` and mixed locally the same way.
-An edited multi-scene film with scenes chosen and cut by Buildary is not in the tools; when the owner asks for
-one, say so, make the best single directed video, and record the request with `buildary_get_more_tools`.
+1080p and above cost much more; use them for hero or client-final masters. One call can hold several timed shots
+and keeps product, voice and sound consistent; the trade-off is that one bad shot means re-rendering the whole
+call. There is no stitching or music-mixing tool: put music, voice-over and shot changes inside the model prompt,
+or, in a coding agent with ffmpeg, join separately generated clips locally and say that you did. Without a shell
+(chat apps) nothing is spliced: hook variants are full-length videos, each priced at the full length. A separate
+music bed or voice-over can be made with `buildary_generate_audio` and mixed locally the same way. An edited
+multi-scene film with scenes chosen and cut by Buildary is not in the tools; when the owner asks for one, say so,
+make the best single directed video, and record the request with `buildary_get_more_tools`.
 
 ## Reference files
 

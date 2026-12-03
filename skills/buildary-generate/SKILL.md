@@ -30,6 +30,9 @@ Make images, videos and audio with the user's Buildary credits, using the tools 
   store a key or token.
 - `buildary_get_account` (free) shows the plan, the credits and the jobs still running;
   `buildary_get_balance` only the credits. Call one when the user asks about credits or plan.
+- Asked to set up, check or test Buildary: call `buildary_get_account` and `buildary_explore_models` with
+  `{"action": "list"}` (both free, they change nothing) and report the balance and two model names. Start nothing
+  paid.
 
 ## UX rules
 
@@ -59,12 +62,17 @@ request, holds the credits and starts one paid job. The server has no confirmati
 1. **One job the user asked for:** call the generate tool once, directly. Do not estimate first and do not ask
    "shall I start?".
 2. **The user asks the price first, or the request is several jobs** (variants with different prompts, a still
-   plus a video, several scenes): call `buildary_estimate_cost` (free, holds nothing) for each distinct
-   request, tell the total and the balance in one message, and start after a clear yes. Ask again only if the
-   total would rise. Several outputs of one prompt are one job: use `count`.
-3. `affordable` false, or a refusal whose `recovery_tool` is `buildary_show_plans` (credits or plan): call
-   `buildary_show_plans` with `recovery_tool_args` and relay its `reply` as written, with its link, before
-   anything else. Never quote plan prices from memory.
+   plus a video, several scenes): call `buildary_estimate_cost` (free, holds nothing) for each distinct request,
+   tell the total and the balance in one message, and start after a clear yes. Several outputs of one prompt are
+   one job: use `count`. Estimate exactly the configuration you will run: the same model, settings, `count` and
+   media, every extra reference included (a later step's output used as a reference, a logo, a first frame). If a
+   later step adds a reference or changes a setting after the yes, estimate that configuration before starting it,
+   and if the total would then exceed what the user approved, ask again first.
+3. `affordable` false with a `credits` number means the balance is short: call `buildary_show_plans`. A closure
+   (`credits` null, for example `reason` `settingClosed`) is not about money: take the named `alternative` or
+   another listed setting, never the plans. A refusal whose `recovery_tool` is `buildary_show_plans` (credits or
+   plan): call it with `recovery_tool_args` and relay its `reply` as written, with its link, before anything else.
+   Never quote plan prices from memory.
 4. **Never call a generate tool to check on a job:** every call is a new job and a new charge. Follow jobs with
    `buildary_wait_for_jobs`.
 5. **A call that timed out or got no answer may still have started and may be charged.** Never start another one
@@ -89,10 +97,10 @@ request, holds the credits and starts one paid job. The server has no confirmati
    for the chosen model before its first use. Pass its setting names and values unchanged in `settings`.
    Never invent a model id, a setting or a value. Omit `model` to use the account's default for the kind.
    Intent → filters: `references/model-guide.md`. A model the user names stays in use for follow-ups.
-3. **Bring files in.** Every file is a media id in `media` with a `role`: `buildary_list_media` for the
-   library, `buildary_create_upload` → PUT → `buildary_confirm_upload` for a file you can read, or the id of a
-   finished job (all its outputs). A file attached to a chat app cannot be passed to a tool. Details and
-   limits: `references/files-and-uploads.md`.
+3. **Bring files in.** Every file is a media id in `media` with a `role`: `buildary_list_media` for the library
+   (no name search: page with `cursor` until the `title` matches; never pass a `query`), `buildary_create_upload`
+   → PUT → `buildary_confirm_upload` for a file you can read, or the id of a finished job (all its outputs). A
+   file attached to a chat app cannot be passed to a tool. Details and limits: `references/files-and-uploads.md`.
 4. **Write the prompt.** Say what each file is for, in order. Image-to-video prompts describe motion, not the
    still. Never put a link in a prompt: the model cannot open it. Rules: `references/prompting.md`.
 5. **Start** under "Spending". Voice: `buildary_list_voices` gives the id for `settings.voice`, and the prompt

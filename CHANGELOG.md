@@ -21,6 +21,16 @@ writes them all). Claude Code and Codex update an installed plugin only when tha
   Brand kits, ready-made image workflows, multi-scene films, in-place revisions and link import are gone from
   the skills: their tools do not exist on the new server. `buildary-product-link-ad` uploads the page's photos
   from a coding agent instead of importing a link.
+- From the first behavioural eval: every skill estimates exactly the configuration it runs (extra references
+  included) and asks again before exceeding an approved total; `affordable` false sends to the plans only with a
+  `credits` number (a closure takes the named alternative); a cancel that is too late is followed to the end;
+  quoted scripts are drafts unless the user says "exactly"; built-in voices filter by style or pitch only;
+  `buildary_list_media` is paged until the title matches; an attachment without a readable path is never searched
+  for on disk; setup checks call `buildary_get_account` and `buildary_explore_models`; chat hosts make hook variants
+  at full length.
+- Evals: quoted spans are not questions; BC-04 passes a stop-and-ask ending and allows a new job only on the
+  explicit go; BC-05 is chat-host only; BC-14's follow-up approves the whole set; new BC-21 for an extra reference
+  added after the price was approved (`estimate_matches_start`).
 - No API keys: sign-in is always the browser (OAuth); the key routes are gone from the guides.
 - `contracts/buildary-tools.json` is generated from Buildary's tool definitions (input and output schemas);
   `scripts/snapshot_tools.py` is removed. `check_skills.py` checks result fields too and fails on retired tool

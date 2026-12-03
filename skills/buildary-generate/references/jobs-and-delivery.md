@@ -67,4 +67,4 @@ nothing and charged nothing.
 | `mcp.submitPaused` | New jobs and uploads are paused for a short while; tell the user. Reading and waiting still work |
 | `auth.required` | The connection ended: ask the user to reconnect Buildary in their app |
 | `notFound` | Check the id with the list tools; never guess ids |
-| `generation.cannotCancel` | Too late to stop: it finishes and is charged; say so in one line and keep following it |
+| `generation.cannotCancel` | Too late to stop: it finishes and is charged. Say so in one line, then keep calling `buildary_wait_for_jobs` until it is final and deliver it; never end the turn while it runs |

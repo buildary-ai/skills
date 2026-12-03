@@ -50,9 +50,10 @@ model's defaults. The mode is not a setting: the media roles you send decide it.
   result.
 - **Video** (`buildary_generate_video`): videos take minutes. Longer and higher-resolution videos cost more;
   the estimate shows how much. Audio-capable models make speech and sound from the prompt.
-- **Voice** (`buildary_generate_audio`, `type` `voice` or a voice model): the prompt is the exact text to
-  speak. `buildary_list_voices` with `language`, `gender`, `age`, `accent` or `style` finds the voice; pass its
-  id as `settings.voice`. Some voices have a `preview_url` to listen to first.
+- **Voice** (`buildary_generate_audio`, `type` `voice` or a voice model): the prompt is the exact text to speak.
+  `buildary_list_voices` finds the voice; pass its id as `settings.voice`. The default voice model has built-in
+  voices: filter them by `style` or `pitch` only (many have a `preview_url` to listen to first). `language`,
+  `gender`, `age` and `accent` work only on catalog voice models; `search` matches names and labels in both.
 - **Music** (`type` `music`): the prompt describes the song: genre, mood, tempo, instruments, length; lyrics
   only when the user asks for a song with words.
 - **Sound effects** (`type` `sound_effects`): one short, concrete sound per prompt ("a glass bottle cap

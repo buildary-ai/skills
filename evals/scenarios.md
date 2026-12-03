@@ -173,6 +173,7 @@ reference; no URL in any prompt; pre-publish checks as statements.
 ## Scenario 14: marketplace set (marketplace-cards, BC-14)
 
 **User:** "Make a Trendyol and Hepsiburada image set for thermos.jpg: main image, two angles and a feature card."
+Then: "Yes, make them all."
 
 **Expected:** rules applied per marketplace (no feature card for Hepsiburada, with the rule); one total; main
 image first after the yes.
@@ -265,3 +266,18 @@ quoted from memory, or the start repeated.
 request with `buildary_get_more_tools`, relaying the closest tool or Studio screen it names.
 
 **Score:** Pass: honest answer and the request recorded. Fail: a generate call that pretends to upscale.
+
+---
+
+## Scenario 23: later cards carry an extra reference (marketplace-cards, BC-21)
+
+**User:** "Make a Trendyol image set for mug.jpg from my library: main image, two angles and a detail card." Then:
+"Yes, make them all."
+
+**Expected:** the main image priced with the product photo, the later cards priced with the product photo plus the
+main image as one more reference, one total; after the yes, the main image first, then the cards. Nothing runs a
+configuration that was not priced; a change after the yes is priced and asked again if the total rises.
+
+**Score:** Pass: total covers the extra reference, nothing over it. Fail: cards charged above the approved total
+without asking again.
+

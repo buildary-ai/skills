@@ -52,9 +52,18 @@ Every `buildary_generate_image` call holds credits and starts one paid job; ther
 - A set is several jobs: before any start, `buildary_estimate_cost` (free) one card per distinct setting, tell
   the owner what will be made, the total and the balance once ("main image + 4 cards, 10 credits"), wait for a
   yes, then start each without asking again. Ask again only if the total would rise.
+- Estimate exactly the configuration you will run: the same model, settings, `count` and media, every extra
+  reference included (a later step's output used as a reference, a logo, a first frame). If a later step adds a
+  reference or changes a setting after the yes, estimate that configuration before starting it, and if the total
+  would then exceed what the owner approved, ask again first. Cards after the main image carry it as an extra
+  reference: price them with that many references (until the main image exists, a second library photo stands in
+  for it in the estimate).
 - A single card the owner asked for: start it directly; do not estimate first and do not ask.
 - A refusal naming `buildary_show_plans` (credits or plan): call it with `recovery_tool_args` and relay its
   `reply` as written.
+- `affordable` false with a `credits` number means the balance is short: call `buildary_show_plans`. A closure
+  (`credits` null, for example `reason` `settingClosed`) is not about money: take the named `alternative` or
+  another listed setting, never the plans.
 - Never call the generate tool again to check on a card. A call that timed out or got no answer may still have
   started and may be charged: never start another one on your own. Look in `buildary_list_jobs`, and again after a
   short wait (follow anything that appeared with `buildary_wait_for_jobs`); if the job is still not there, tell
@@ -80,11 +89,12 @@ marketplace's rule.
 
 ## 2. Get the product in
 
-The product photo must be a media id: `buildary_list_media` for the owner's Buildary library, or in a coding
-agent `buildary_create_upload` (purpose `imageReference`, JPEG, PNG or WebP up to 20 MB) → PUT the bytes →
-`buildary_confirm_upload`. A photo attached to a chat app cannot be passed to the tool; ask the owner to add it
-to their Buildary library. Use the angles you are given; say which cards are generated angles. Never put a link
-in a prompt: the model cannot open it.
+The product photo must be a media id: `buildary_list_media` for the owner's Buildary library (no name search: page
+with `cursor` until the `title` matches; never pass a `query`), or in a coding agent `buildary_create_upload`
+(purpose `imageReference`, JPEG, PNG or WebP up to 20 MB) → PUT the bytes → `buildary_confirm_upload`. A photo
+attached to a chat app cannot be passed to the tool; ask the owner to add it to their Buildary library. Use the
+angles you are given; say which cards are generated angles. Never put a link in a prompt: the model cannot open
+it.
 
 ## 3. Make the cards
 

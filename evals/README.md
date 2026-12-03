@@ -45,7 +45,10 @@ asked for estimated before any start and started only after the yes (`estimate_f
 any start and started only after the yes (`set`); no paid start at all (`none`). It also checks no URL in any
 prompt, a single generate call where the case allows one job (`one_job`), and after a generate call that got no
 answer (`timeout_checks_jobs`): `buildary_list_jobs` plus a second look in that turn and no further generate until
-the user's go in a later turn; forbidden tools and the expected tool order. It
+the user's explicit go in the case's approval turn; every generate matching an earlier estimate in model,
+settings, count and media roles (`estimate_matches_start`); forbidden tools and the expected tool order. Quoted
+spans (hooks, on-screen text) are not counted as questions. A case marked `host: chat` (BC-05) only fits a chat
+host; skip it in a coding agent. It
 prints the case's `required_facts` (language, wording, honesty) for a person or an LLM judge. Questions are
 graded too: a sentence ending in "?" outside the turns the case allows (`question_turns`; by default only the
 approval turn), two questions in one turn, or any question about the brand fails the case.

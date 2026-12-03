@@ -32,11 +32,13 @@ product are held constant and named as constants in every prompt.
 2. Write genuinely different opening ideas (not synonyms): situation, question, demonstration, contrast,
    sensory detail. Each pays off in the same body.
 3. Choose how the variants are made, and price the whole set in one message:
-   - **Coding agent with ffmpeg:** generate only the new openings (short clips matching the base's look,
-     ratio and resolution) and join each to the accepted base body locally. Check every seam: matching
-     colour, framing, sound level, no repeated or missing beat. Say that you joined them locally.
-   - **Chat app or no ffmpeg:** each variant is a full regenerated video with the new opening and the same
-     body prompt. The body will differ slightly between versions; say so.
+   - **Coding agent with a shell and ffmpeg:** generate only the new openings (short clips matching the base's
+     look, ratio and resolution) and join each to the accepted base body locally. Check every seam: matching
+     colour, framing, sound level, no repeated or missing beat. Say that you joined them locally. Price the base
+     plus the openings at their own lengths.
+   - **Chat app, or any host without a shell or ffmpeg:** nothing can be spliced. Each variant is a full-length
+     video with the new opening and the same body prompt, so estimate each variant at the full length and put that
+     total in the plan. The body will differ slightly between versions; say so.
 4. Review every complete variant, not only the openings. Report the hook-to-file mapping.
 
 Keep the sound policy the same across all versions (if the base has no music, no variant adds music). A new

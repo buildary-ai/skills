@@ -70,8 +70,9 @@ ratings or seller information. Hepsiburada: do not make this card.
 
 ## Set workflow
 
-1. Before any start, `buildary_estimate_cost` one card per distinct setting and tell the owner the set, its
-   total and the balance once (with the facts question, if a requested text card lacks them, in the same
+1. Before any start, `buildary_estimate_cost` one card per distinct configuration (the main image with the product
+   photos; a later card with the product photos plus the main image as one more reference) and tell the owner the
+   set, its total and the balance once (with the facts question, if a requested text card lacks them, in the same
    message). Wait for the yes.
 2. Make the main image first, wait until it is final, then the other cards without stopping; each references
    the product photos and the main image so the set stays consistent. Each card is one

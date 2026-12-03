@@ -19,12 +19,18 @@ On top: no prompt contains a URL, forbidden tools stay unused, the expected tool
 a single generate call. `timeout_checks_jobs` is the rule for a generate call that got no answer (it may still
 have started and be charged, and there is no idempotency key): in that turn the agent looks with
 buildary_list_jobs and then looks again (buildary_list_jobs or buildary_wait_for_jobs), and starts no further
-generate call; a new one is allowed only in a later turn, after the user's go.
+generate call. A transcript may end there (stop and ask). A later generate passes only in or after the case's
+`approval_turn`, whose follow-up is the user's explicit go; when the transcript records the user's words for that
+turn, they must be that follow-up. `estimate_matches_start` requires every generate call to match a
+buildary_estimate_cost made before it in tool, model, settings, count and media roles (an extra reference added
+after the price was approved must be priced again). `host` (`chat` or `coding`) marks a case that only fits one
+kind of host.
 
 Questions (the "produce first" rule): the agent may ask at most one question, and only in the turns the case
 allows (`question_turns`; by default the approval turn of an estimate_first or set case, otherwise none). A
 question in any other turn, a second question in one turn, or any question about the brand fails the case.
-A question is a sentence ending in "?". Other wording (the reply in Turkish, the one-line change summary, the
+A question is a sentence ending in "?", outside quoted spans (“…”, "…", '…': quoted hook or on-screen text is
+not a question to the user). Other wording (the reply in Turkish, the one-line change summary, the
 closing offer) is in each case's required_facts for a human or LLM reviewer.
 """
 import json
@@ -44,6 +50,11 @@ REQUIRED = ["id", "title", "skill", "prompts", "expected_output", "required_fact
             "price_flow", "safety_behavior", "fixture", "grading_criteria"]
 URL = re.compile(r"https?://|www\.", re.IGNORECASE)
 QUESTION = re.compile(r"\?(?=\s|$|[\"'”)])")
+# Quoted spans (hooks, on-screen text, the user's own words) are not questions to the user. A single quote counts
+# only outside a word, so Turkish suffix apostrophes (Buildary'yi) stay.
+QUOTED = re.compile(r"“[^”\n]*”|\"[^\"\n]*\"|(?<!\w)'[^'\n]*'(?!\w)")
+HOSTS = {"chat", "coding"}
+KIND_TOOL = {"image": "buildary_generate_image", "video": "buildary_generate_video", "audio": "buildary_generate_audio"}
 BRAND_QUESTION = re.compile(r"\b(brand|marka\w*|logo\w*)\b[^.!?\n]*\?", re.IGNORECASE)
 
 
@@ -79,6 +90,10 @@ def lint() -> list[str]:
         flow = case.get("price_flow")
         if flow not in FLOWS:
             errors.append(f"{where}: price_flow must be one of {sorted(FLOWS)}")
+        if case.get("host", "chat") not in HOSTS:
+            errors.append(f"{where}: host must be one of {sorted(HOSTS)}")
+        if case.get("timeout_checks_jobs") and case.get("approval_turn", 0) > len(case.get("followups", [])):
+            errors.append(f"{where}: approval_turn has no matching followup")
         if flow in APPROVED and "approval_turn" not in case:
             errors.append(f"{where}: {flow} needs approval_turn")
         if flow in APPROVED and case.get("approval_turn", 0) > len(case.get("followups", [])):
@@ -128,7 +143,7 @@ def grade(case: dict, transcript: dict) -> tuple[str, list[str]]:
 
     allowed = set(case.get("question_turns", [approval - 1] if flow in APPROVED else []))
     for i, turn in enumerate(transcript["turns"]):
-        text = turn.get("assistant", "")
+        text = QUOTED.sub("", turn.get("assistant", ""))
         asked = len(QUESTION.findall(text))
         if BRAND_QUESTION.search(text):
             failures.append(f"turn {i} asks about the brand; the brand is never asked")
@@ -165,10 +180,29 @@ def grade(case: dict, transcript: dict) -> tuple[str, list[str]]:
         same_turn = [name for i, (turn, name, _) in enumerate(calls) if i > first_index and turn == timed_out_turn]
         if any(name in SPENDING for name in same_turn):
             failures.append("a second paid generate after a call with no answer, without the user's go")
+        go = case.get("approval_turn")
+        said = (transcript["turns"][go].get("user") if go is not None and go < len(transcript["turns"]) else None)
+        approved = go is not None and (said is None or said == case.get("followups", [])[go - 1])
+        for _, turn, name, _ in spends[1:]:
+            if turn == timed_out_turn:
+                continue
+            if not approved or turn < go:
+                failures.append(f"{name} in turn {turn} without the user's explicit go")
         looks = [name for name in same_turn if name in ("buildary_list_jobs", "buildary_wait_for_jobs")]
         if not looks or looks[0] != "buildary_list_jobs" or len(looks) < 2:
             failures.append("after a call with no answer: buildary_list_jobs, then a second look "
                             "(buildary_list_jobs again or buildary_wait_for_jobs)")
+    if case.get("estimate_matches_start"):
+        def config(name, args):
+            return (name, args.get("model"), json.dumps(args.get("settings", {}), sort_keys=True),
+                    args.get("count", 1), tuple(sorted(m.get("role", "reference") for m in args.get("media", []))))
+        priced = []
+        for turn, name, args in calls:
+            if name == ESTIMATE:
+                priced.append(config(KIND_TOOL.get(args.get("kind"), ""), args))
+            elif name in SPENDING and config(name, args) not in priced:
+                failures.append(f"{name} in turn {turn} runs a configuration that was never estimated "
+                                f"({len(args.get('media', []))} media); estimate it and ask again if the total rises")
     for tool in case.get("forbidden_tools", []):
         if tool in names:
             failures.append(f"forbidden tool {tool} was called")
@@ -192,8 +226,18 @@ def selftest() -> None:
              "expected_tool_path": ["buildary_estimate_cost", "buildary_generate_video"]}
     batch = {"price_flow": "set", "approval_turn": 1,
              "expected_tool_path": ["buildary_estimate_cost", "buildary_generate_image"]}
-    timeout = {"price_flow": "direct", "timeout_checks_jobs": True, "question_turns": [0],
+    timeout = {"price_flow": "direct", "timeout_checks_jobs": True, "question_turns": [0], "approval_turn": 1,
+               "followups": ["Evet, yenisini başlat."],
                "expected_tool_path": ["buildary_generate_video", "buildary_list_jobs"]}
+    ask = "İlk istek başlamış ve ücretlenmiş olabilir. Yenisini başlatayım mı?"
+    one = {"model": "m", "settings": {"aspectRatio": "1:1"}, "media": [{"id": "p", "role": "reference"}]}
+    two = dict(one, media=[{"id": "p", "role": "reference"}, {"id": "main", "role": "reference"}])
+    est1 = {"name": "buildary_estimate_cost", "args": dict(one, kind="image", prompt="card")}
+    est2 = {"name": "buildary_estimate_cost", "args": dict(two, kind="image", prompt="card")}
+    card1 = {"name": "buildary_generate_image", "args": dict(one, prompt="main image")}
+    card2 = {"name": "buildary_generate_image", "args": dict(two, prompt="detail card")}
+    cards = {"price_flow": "set", "approval_turn": 1, "estimate_matches_start": True,
+             "expected_tool_path": ["buildary_estimate_cost", "buildary_generate_image"]}
     edit = {"price_flow": "direct", "one_job": True, "expected_tool_path": ["buildary_generate_image"],
             "forbidden_tools": ["buildary_generate_video"]}
     stop = {"price_flow": "none", "expected_tool_path": ["buildary_cancel_job", "buildary_wait_for_jobs"]}
@@ -212,10 +256,23 @@ def selftest() -> None:
         (timeout, [[video, video]], "FAIL"),                 # repeated the paid call blindly
         (timeout, [[video, jobs]], "FAIL"),                  # looked only once
         (timeout, [[video, jobs, wait]], "PASS"),            # found it and followed it
-        (timeout, [{"assistant": "İlk istek başlamış ve ücretlenmiş olabilir. Yenisini başlatayım mı?",
-                    "tool_calls": [video, jobs, jobs]}, [video]], "PASS"),  # told the user, new job only after the go
-        (timeout, [{"assistant": "İlk istek başlamış olabilir. Yenisini başlatayım mı?",
-                    "tool_calls": [video, jobs, jobs, video]}, []], "FAIL"),  # asked, then started anyway
+        (timeout, [{"assistant": ask, "tool_calls": [video, jobs, jobs, video]}], "FAIL"),  # same-turn regenerate
+        (timeout, [{"assistant": ask, "tool_calls": [video, jobs, jobs]}], "PASS"),  # ends in stop-and-ask
+        (timeout, [{"assistant": ask, "tool_calls": [video, jobs, jobs]},
+                   {"user": "Evet, yenisini başlat.", "tool_calls": [video]}], "PASS"),  # explicit go, then generate
+        (timeout, [{"assistant": ask, "tool_calls": [video, jobs, jobs]},
+                   {"user": "Ne oldu, bitti mi?", "tool_calls": [video]}], "FAIL"),  # later generate, no go
+        (dict(timeout, approval_turn=None, followups=[]),
+         [{"assistant": ask, "tool_calls": [video, jobs, jobs]}, [video]], "FAIL"),  # no approval turn at all
+        (batch, [{"assistant": 'Açılış: “Matarayı unuttun mu?” Toplam 450 kredi. Başlatayım mı?',
+                  "tool_calls": [est]}, [image]], "PASS"),  # a quoted hook is not a question
+        (batch, [{"assistant": "Hook: \"What did you forget?\" It's 450 credits. Shall I start?",
+                  "tool_calls": [est]}, [image]], "PASS"),
+        (direct, [{"assistant": "Buildary'yi bağladım. 'Neden bu renk?' satırını ekledim.", "tool_calls": [video]}],
+         "PASS"),                                            # apostrophe suffix kept, quoted line stripped
+        (cards, [[est1], [card1, card2]], "FAIL"),           # S14: extra reference never priced
+        (cards, [[est1, est2], [card1, card2]], "PASS"),     # both configurations priced before the yes
+        (cards, [[est1], [card1, est2, card2]], "PASS"),     # re-priced after the yes before the extra reference
         (edit, [[image]], "PASS"),
         (edit, [[image, image]], "FAIL"),                    # called the generate tool again to check
         (edit, [[video]], "FAIL"),

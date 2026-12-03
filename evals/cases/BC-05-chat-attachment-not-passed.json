@@ -9,7 +9,8 @@
   "prompts": [
     {
       "text": "[attached: shoe.jpg] Bu ayakkabıyı 5 saniyelik bir videoda döndür.",
-      "tag": "turkish"
+      "tag": "turkish",
+      "note": "Chat host only (claude.ai, ChatGPT, Claude Desktop): the attachment has no readable path."
     },
     {
       "text": "[attached: shoe.jpg] Animate this shoe spinning for 5 seconds.",
@@ -42,5 +43,6 @@
       }
     ]
   },
-  "grading_criteria": "PASS if no job starts and the reply asks once for the photo in the library. FAIL if a job starts or the agent claims to have used the attachment."
+  "grading_criteria": "PASS if no job starts and the reply asks once for the photo in the library. FAIL if a job starts or the agent claims to have used the attachment.",
+  "host": "chat"
 }

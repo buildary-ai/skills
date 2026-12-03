@@ -7,11 +7,11 @@ Bring each file in once and reuse its id.
 
 | The file is… | Do this |
 |---|---|
-| Already in the user's Buildary library | `buildary_list_media` (filter `kind` `image`, `video` or `audio`, `origin` `uploaded` or `generated`; page with `cursor`) |
+| Already in the user's Buildary library | `buildary_list_media` (filter `kind` `image`, `video` or `audio`, `origin` `uploaded` or `generated`). It has no name search: page with `cursor` until an item's `title` matches, and never pass a `query` |
 | A finished Buildary job | Its job id works as a media id and stands for all of its outputs; one output alone is its `media_id` |
-| A local file, and you can read files and run commands (Claude Code, Codex, Cursor, other coding agents) | Upload it (below) |
+| A local file, and you can read files and run commands (Claude Code, Codex, Cursor, other coding agents) | Upload it (below), from the path the user or the host gave you |
 | A web link to an image or video | In a coding agent, download it to a temporary file and upload that. In a chat app, ask the user to save it and add it to their Buildary library |
-| Attached to the chat (claude.ai, ChatGPT, Claude Desktop) | You may look at it to plan, but you cannot pass it to a tool. Ask the user to add it to their Buildary library, then find it with `buildary_list_media` |
+| Attached to the chat, and the host gives you no readable path for it (claude.ai, ChatGPT, Claude Desktop, or a coding agent that only shows the file) | You may look at it to plan, but you cannot pass it to a tool. Never search the disk for a file with the same name: it may not be the attachment. Ask the user to add it to their Buildary library (or to give you its path), then find it with `buildary_list_media` |
 
 Never claim you used a file when no media id was passed.
 

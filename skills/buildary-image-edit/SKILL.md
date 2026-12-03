@@ -44,8 +44,15 @@ Every `buildary_generate_image` call holds credits and starts one paid job; ther
 - One edit: start it directly. Do not call `buildary_estimate_cost` first; do not ask.
 - The user asks the price, or several edits or versions are planned together: `buildary_estimate_cost` (free)
   with `kind` `image` and the same input, tell the total and the balance once, start after a yes.
+- Estimate exactly the configuration you will run: the same model, settings, `count` and media, every extra
+  reference included (a later step's output used as a reference, a logo, a first frame). If a later step adds a
+  reference or changes a setting after the yes, estimate that configuration before starting it, and if the total
+  would then exceed what the user approved, ask again first.
 - A refusal naming `buildary_show_plans` (credits or plan): call it with `recovery_tool_args`, relay its
   `reply`.
+- `affordable` false with a `credits` number means the balance is short: call `buildary_show_plans`. A closure
+  (`credits` null, for example `reason` `settingClosed`) is not about money: take the named `alternative` or
+  another listed setting, never the plans.
 - Never call the generate tool again to check on a job. A call that timed out or got no answer may still have
   started and may be charged: never start another one on your own. Look in `buildary_list_jobs`, and again after a
   short wait (follow anything that appeared with `buildary_wait_for_jobs`); if the job is still not there, tell
@@ -57,9 +64,10 @@ Every `buildary_generate_image` call holds credits and starts one paid job; ther
 
 - "The image" right after you delivered a result means your latest job: its job id is the media id. An
   earlier result: `buildary_list_jobs` (newest first) or `buildary_list_media` with `origin` `generated`.
-- The user's own photo: `buildary_list_media` with `origin` `uploaded`, or in a coding agent
-  `buildary_create_upload` (purpose `sourceImage`) → PUT → `buildary_confirm_upload`. An image attached to a
-  chat app cannot be passed to a tool: ask the user to add it to their Buildary library.
+- The user's own photo: `buildary_list_media` with `origin` `uploaded` (no name search: page with `cursor` until
+  the `title` matches; never pass a `query`), or in a coding agent `buildary_create_upload` (purpose
+  `sourceImage`) → PUT → `buildary_confirm_upload`. An image attached to a chat app cannot be passed to a tool:
+  ask the user to add it to their Buildary library.
 
 ## 2. Pick the model
 

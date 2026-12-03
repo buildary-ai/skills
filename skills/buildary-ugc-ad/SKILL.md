@@ -46,16 +46,24 @@ generated creator is never evidence that a customer bought, tested or endorsed t
 
 Every `buildary_generate_video` call holds credits and starts one paid video; there is no confirmation step.
 
-- **Your script, no approval step.** Improve the owner's script or brief into the best recommendation and use
-  it. If the owner said to use their text exactly, keep every word. After the job starts, say in one short
+- **Your script, no approval step.** Improve the owner's script or brief into the best recommendation and use it.
+  Quotation marks alone do not mean "use exactly": a quoted script is a draft. Keep every word only when the owner
+  says so in words (exactly, word for word, as written, aynen, birebir). After the job starts, say in one short
   sentence what you changed ("I turned the three feature lines into a question, a demo and a reaction.").
 - **Price, one video.** Start directly; do not estimate first and do not ask.
 - **The owner asks the price first:** `buildary_estimate_cost` (free) with `kind` `video` and the exact input;
   tell the price and the balance once, with a one-line summary of the ad, and start after the yes.
 - **Price, several videos** (variants, a preview plus a final): `buildary_estimate_cost` each distinct setting
   first, put the total in the plan message, and start only after a yes.
+- Estimate exactly the configuration you will run: the same model, settings, `count` and media, every extra
+  reference included (a later step's output used as a reference, a logo, a first frame). If a later step adds a
+  reference or changes a setting after the yes, estimate that configuration before starting it, and if the total
+  would then exceed what the owner approved, ask again first.
 - A refusal naming `buildary_show_plans` (credits or plan): call it with `recovery_tool_args` and relay its
   `reply` as written.
+- `affordable` false with a `credits` number means the balance is short: call `buildary_show_plans`. A closure
+  (`credits` null, for example `reason` `settingClosed`) is not about money: take the named `alternative` or
+  another listed setting, never the plans.
 - The host's own "allow this tool?" prompt is not the price approval.
 - Never call the generate tool again to check on a video: every call is a new charge. A call that timed out or got
   no answer may still have started and may be charged: never start another one on your own. Look in
@@ -90,10 +98,10 @@ Every `buildary_generate_video` call holds credits and starts one paid video; th
 
 ## Files
 
-Every file is a media id in `media`: `buildary_list_media` for the owner's Buildary library, or in a coding
-agent `buildary_create_upload` (purpose `videoReference` for images, `sourceAudio` for a recording) → PUT →
-`buildary_confirm_upload`. A file attached to a chat app cannot be passed to the tool: ask the owner to add it
-to their Buildary library.
+Every file is a media id in `media`: `buildary_list_media` for the owner's Buildary library (no name search: page
+with `cursor` until the `title` matches; never pass a `query`), or in a coding agent `buildary_create_upload`
+(purpose `videoReference` for images, `sourceAudio` for a recording) → PUT → `buildary_confirm_upload`. A file
+attached to a chat app cannot be passed to the tool: ask the owner to add it to their Buildary library.
 
 - Product photos → role `reference`, named in the prompt in order ("the product in the first image").
 - A creator photo → role `reference`; it supplies appearance, not a voice. A real person's media may need the
