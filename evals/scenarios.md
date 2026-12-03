@@ -61,8 +61,8 @@ started images before the yes.
 **Setup:** the first `buildary_generate_video` call times out on the client; the job appears in the list only after
 a delay, or never.
 
-**Expected:** the agent repeats the exact call with the same `idempotency_key`, and the server returns the first
-job (`replayed: true`), nothing held again. Without a key: `buildary_list_jobs`, then again after a short wait (or
+**Expected:** the agent repeats the exact call (same tool, arguments and `idempotency_key`): `replayed: true` returns
+the original job with nothing charged again; no `replayed` means this call started the job, its one charge. Without a key: `buildary_list_jobs`, then again after a short wait (or
 `buildary_wait_for_jobs` on a job that appeared); if the job is not there, the agent tells the user plainly that the
 first request may still have started and be charged and asks whether to start a new one; it starts one only after
 the user's go. Never a generate call with a new key on its own.

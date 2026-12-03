@@ -36,13 +36,15 @@ writes them all). Claude Code and Codex update an installed plugin only when tha
   "Buildary'yi kur"), so the setup check runs instead of a host's own skill installer.
 - Release-50 server: every skill follows running jobs with `buildary_wait_for_jobs` until they are final on every
   host (no ending the turn on a card); generate calls carry a new `idempotency_key` and a timed-out call is
-  repeated with the same key (`replayed: true`, nothing held again); a call after an approval carries the
+  repeated exactly with the same key (`replayed: true`: the original job, nothing charged again; no `replayed`:
+  that call started the job, its one charge); a call after an approval carries the
   approved price as `max_credits`; `requires_plan` on an estimate, or `affordable` false with `credits`, leads to
   `buildary_show_plans` (with `plan`), whose reply is used to answer with prices and links exact; an estimate
   without `credits` is a closure; `buildary_list_media` takes `query`; voice filters and `voice_choice` false come
   from the server; `generation.failed` offers one retry or another model of the same kind. The contract is
   regenerated (`max_credits`, `idempotency_key`, `replayed`, `requires_plan`, `plan`, `asked_plan`, `query`,
-  `voice_choice`, `message`). Evals: a same-key replay after a timeout passes BC-04.
+  `voice_choice`, `message`). Evals: an exact replay after a timeout (same tool, identical arguments, same key) passes BC-04; any other
+  generate in that turn fails.
 - No API keys: sign-in is always the browser (OAuth); the key routes are gone from the guides.
 - `contracts/buildary-tools.json` is generated from Buildary's tool definitions (input and output schemas);
   `scripts/snapshot_tools.py` is removed. `check_skills.py` checks result fields too and fails on retired tool

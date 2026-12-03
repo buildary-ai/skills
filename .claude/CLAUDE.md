@@ -44,7 +44,8 @@ buildary-marketplace-cards self-contained; listing sets under sourced Trendyol, 
 Each skill states them itself (skills install alone), in its own words but with the same meaning:
 
 1. One generate call starts one paid job; the server has no confirmation step. A repeat with the same
-   `idempotency_key` returns the first job and holds nothing again; every new call gets a new key.
+   `idempotency_key` (same tool and arguments) returns the original job with `replayed: true` and charges
+   nothing again, or, if the first attempt never started, starts it once (no `replayed`); every new call gets a new key.
 2. A single job the user asked for starts directly: no estimate first, no question.
 3. When the user asks the price, or the request is several jobs: `buildary_estimate_cost` each (free), tell the
    total and the balance once, start after a yes; ask again only if the total would rise. A call that follows

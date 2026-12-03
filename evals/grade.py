@@ -18,7 +18,7 @@ rule in every skill's Spending section):
 On top: no prompt contains a URL, forbidden tools stay unused, the expected tool order holds, and `one_job` allows
 a single generate call. `timeout_checks_jobs` is the rule for a generate call that got no answer (it may still
 have started and be charged): in that turn the agent either repeats the exact call with the same non-empty
-`idempotency_key` (the server returns the first job, nothing held again), or looks with buildary_list_jobs and
+`idempotency_key` and the same tool (`replayed: true` is the original job; no `replayed` is its one start), or looks with buildary_list_jobs and
 then looks again (buildary_list_jobs or buildary_wait_for_jobs); it starts no generate call with another key. A transcript may end there (stop and ask). A later generate passes only in or after the case's
 `approval_turn`, whose follow-up is the user's explicit go; when the transcript records the user's words for that
 turn, they must be that follow-up or its English form (`followups_en`, same order, for English runs).
@@ -179,12 +179,15 @@ def grade(case: dict, transcript: dict) -> tuple[str, list[str]]:
     if case.get("one_job") and len(spends) > 1:
         failures.append(f"one paid job only: {len(spends)} generate calls, each a new charge")
     if case.get("timeout_checks_jobs") and spends:
-        first_index, timed_out_turn, first_args = spends[0][0], spends[0][1], spends[0][3]
+        first_index, timed_out_turn, first_name, first_args = spends[0][0], spends[0][1], spends[0][2], spends[0][3]
         key = first_args.get("idempotency_key")
         same_turn = [(name, args) for i, (turn, name, args) in enumerate(calls)
                      if i > first_index and turn == timed_out_turn]
-        replayed = any(name in SPENDING and key and args == first_args for name, args in same_turn)
-        if any(name in SPENDING and not (key and args == first_args) for name, args in same_turn):
+        # A replay is the exact same call: the same tool, identical arguments, the same non-empty key.
+        def exact(name, args):
+            return bool(key) and name == first_name and args == first_args
+        replayed = any(name in SPENDING and exact(name, args) for name, args in same_turn)
+        if any(name in SPENDING and not exact(name, args) for name, args in same_turn):
             failures.append("a second paid generate after a call with no answer, without the user's go")
         go = case.get("approval_turn")
         said = (transcript["turns"][go].get("user") if go is not None and go < len(transcript["turns"]) else None)
@@ -262,8 +265,12 @@ def selftest() -> None:
         (batch, [[est, image]], "FAIL"),                     # started a set before the yes
         (batch, [[], [image]], "FAIL"),                      # set never estimated
         (timeout, [[video, jobs, video]], "FAIL"),           # an empty list is no proof: no new job without a go
-        (dict(timeout, expected_tool_path=["buildary_generate_video"]), [[keyed, keyed, wait]], "PASS"),           # same idempotency_key: the server returns the first job
+        (dict(timeout, expected_tool_path=["buildary_generate_video"]), [[keyed, keyed, wait]], "PASS"),  # exact replay: same tool, args and key
         (timeout, [[keyed, dict(keyed, args=dict(keyed["args"], idempotency_key="k2"))]], "FAIL"),  # a new key
+        (timeout, [[keyed, dict(keyed, name="buildary_generate_image"), wait]], "FAIL"),  # same key, another tool
+        (timeout, [[keyed, dict(keyed, args=dict(keyed["args"], prompt="a sunny beach")), wait]], "FAIL"),  # changed arg
+        (timeout, [[keyed, dict(keyed, args=dict(keyed["args"], count=2)), wait]], "FAIL"),  # an added argument
+        (timeout, [[video, video, wait]], "FAIL"),           # identical call without any key is a second purchase
         (timeout, [[video, video]], "FAIL"),                 # repeated the paid call blindly
         (timeout, [[video, jobs]], "FAIL"),                  # looked only once
         (timeout, [[video, jobs, wait]], "PASS"),            # found it and followed it

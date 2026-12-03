@@ -69,11 +69,13 @@ Every `buildary_generate_video` call holds credits and starts one paid video; th
 - The host's own "allow this tool?" prompt is not the price approval.
 - Never call the generate tool again to check on a video: every call is a new charge. Give every generate call a
   new `idempotency_key` (a UUID). A call that timed out or got no answer may still have started and may be
-  charged: repeat it exactly, with the same key, and it returns the first job (`replayed: true`) with nothing held
-  again. Never start a call with a new key on your own; if the lost call had no key, look in `buildary_list_jobs`,
-  and again after a short wait (follow anything that appeared with `buildary_wait_for_jobs`), and if the job is
-  still not there, tell the user plainly that the first request may still have started and be charged, and start a
-  new one only when they say so. A new attempt after a failed video is a new paid job under the same rule.
+  charged: repeat it exactly (the same tool, arguments and key). `replayed: true` means it is the original job and
+  nothing was charged again; no `replayed` means the first attempt never started and this call started the job,
+  its one charge. Either way, follow the returned job. Never start a call with a new key on your own; if the lost
+  call had no key, look in `buildary_list_jobs`, and again after a short wait (follow anything that appeared with
+  `buildary_wait_for_jobs`), and if the job is still not there, tell the user plainly that the first request may
+  still have started and be charged, and start a new one only when they say so. A new attempt after a failed video
+  is a new paid job under the same rule.
 - Report the credits the video shows (`credits.charged`).
 
 ## Workflow

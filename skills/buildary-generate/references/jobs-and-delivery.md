@@ -3,8 +3,7 @@
 ## Following a job
 
 A generate call returns the job at once: `id`, `status`, `credits.held`, `balance_credits`, `poll_after_seconds`,
-`expected_seconds`, `replayed` (true when the call repeated an earlier `idempotency_key` and nothing was held
-again) and a `hint` with the next step. Follow the `hint`.
+`expected_seconds`, `replayed` (true when the call repeated an earlier `idempotency_key` and the reply is that original job, nothing held again; absent or false when this call started the job) and a `hint` with the next step. Follow the `hint`.
 
 - **Follow every running job, on every host:** call `buildary_wait_for_jobs` with up to 12 job ids. It returns as
   soon as any of them is final or after `timeout_seconds` (at most 20) with every job's current state. Call it
@@ -64,7 +63,7 @@ nothing and charged nothing.
 | `mcp.invalidArguments`, `request.invalid` | Fix what the refusal names (an unknown setting key, a stale cursor: start again from the first page) and call again |
 | `generation.unavailable` | The model or setting is closed now: use the alternative `buildary_explore_models` names |
 | `generation.contentPolicy` | Ask the user to change the prompt or the media; never retry unchanged |
-| `generation.failedAmbiguous`, or a timeout with no answer | The job may have started and may be charged. Repeat the exact call with the same `idempotency_key`: it returns the first job (`replayed: true`), nothing held again. Never start a call with a new key on your own. Without a key: `buildary_list_jobs`, again after a short wait, and `buildary_wait_for_jobs` on anything that appeared; still not there, tell the user the first request may still have started and be charged, and start a new one only when they say so |
+| `generation.failedAmbiguous`, or a timeout with no answer | The job may have started and may be charged. Repeat the exact call (same tool, arguments and `idempotency_key`). `replayed: true`: the original job, nothing charged again. No `replayed`: the first attempt never started and this call started the job, its one charge. Either way, follow the returned job. Never start a call with a new key on your own. Without a key: `buildary_list_jobs`, again after a short wait, and `buildary_wait_for_jobs` on anything that appeared; still not there, tell the user the first request may still have started and be charged, and start a new one only when they say so |
 | `consent.required`, `consent.stale` | Give the user the link in the `hint`; continue after they turned consent on |
 | `rateLimited` | Wait `retry_after_seconds`, then try once more |
 | `mcp.submitPaused` | New jobs and uploads are paused for a short while; tell the user. Reading and waiting still work |

@@ -52,7 +52,8 @@ A yes covers exactly the summarised plan. Silence is not approval.
 Prompt and plan versions match; model, and in `settings` the aspect ratio, resolution, a listed duration and sound
 exactly as `buildary_explore_models` `get` names them; media in order; for a set, the estimate for those exact
 settings. Each call is one new paid video unless it repeats an `idempotency_key`: give each call a new key and,
-after a timeout or a lost reply, repeat the exact call with the same key (it returns the first job, nothing held
-again). Never start a call with a new key on your own; without a key, look in `buildary_list_jobs` twice and, if
-nothing appeared, tell the user the first request may still have started and be charged, and start a new one only
-when they say so. Pass the approved price as `max_credits`.
+after a timeout or a lost reply, repeat the exact call with the same key (same tool, arguments and key: `replayed:
+true` is the original job with nothing charged again; no `replayed` means this call started the job, its one
+charge; follow it either way). Never start a call with a new key on your own; without a key, look in
+`buildary_list_jobs` twice and, if nothing appeared, tell the user the first request may still have started and be
+charged, and start a new one only when they say so. Pass the approved price as `max_credits`.

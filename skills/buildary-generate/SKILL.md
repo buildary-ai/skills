@@ -78,12 +78,13 @@ request, holds the credits and starts one paid job. The server has no confirmati
    not money: use its alternative or another listed setting, never the plans.
 5. **Never call a generate tool to check on a job:** a call with a new key is a new job and a new charge. Follow
    jobs with `buildary_wait_for_jobs`.
-6. **A call that timed out or got no answer may still have started and may be charged.** Repeat it exactly, with
-   the same `idempotency_key`: it returns the first job (`replayed: true`) with nothing held again. Never start a
-   call with a new key on your own; if the lost call had no key, call `buildary_list_jobs`, and again after a
-   short wait (follow anything that appeared with `buildary_wait_for_jobs`). If the job is still not there, tell
-   the user plainly that the first request may still have started and be charged, and start a new one only when
-   they say so.
+6. **A call that timed out or got no answer may still have started and may be charged.** Repeat it exactly: the
+   same tool, arguments and `idempotency_key`. `replayed: true` means the reply is the original job and nothing
+   was charged again; no `replayed` (or false) means the first attempt never started and this call started the
+   job, which is its one charge. Either way, follow the returned job. Never start a call with a new key on your
+   own; if the lost call had no key, call `buildary_list_jobs`, and again after a short wait (follow anything that
+   appeared with `buildary_wait_for_jobs`). If the job is still not there, tell the user plainly that the first
+   request may still have started and be charged, and start a new one only when they say so.
 7. Report the credits the reply shows: `credits.held` while it runs, `credits.charged` when it is done; a failed
    job's `error.refunded_credits` came back. Never a price from your own arithmetic.
 8. An explicit budget from the user covers only the scope they stated: stay inside it without asking again and

@@ -33,7 +33,8 @@ confirmation step, so every skill carries the same rule:
 - **A generate call is never repeated to check on a job:** a call with a new key is a new charge. Jobs are
   followed with `buildary_wait_for_jobs` until they are final, on every host.
 - **Every generate call carries a new `idempotency_key`:** after a timeout the agent repeats the exact call with
-  the same key, which returns the first job with nothing held again. It never starts a call with a new key on its
+  the same key: `replayed: true` is the original job with nothing charged again, and no `replayed` means
+  that call started the job (its one charge). It never starts a call with a new key on its
   own; without a key it looks in `buildary_list_jobs` twice and, if the job is not there, tells the user the first
   request may still be charged and starts a new one only when they say so.
 - **`max_credits`:** a call that follows an approved price carries it as its cap; above it nothing starts.
