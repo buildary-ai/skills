@@ -618,35 +618,6 @@
               ],
               "additionalProperties": false
             }
-          },
-          "rival_comparison": {
-            "type": "object",
-            "properties": {
-              "rival": {
-                "type": "string"
-              },
-              "rival_price_usd": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "percent_cheaper": {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              "checked_on": {
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "rival",
-              "rival_price_usd",
-              "percent_cheaper",
-              "checked_on"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
@@ -1173,35 +1144,6 @@
                     },
                     "trial": {
                       "type": "boolean"
-                    },
-                    "rival": {
-                      "type": "object",
-                      "properties": {
-                        "rival": {
-                          "type": "string"
-                        },
-                        "rival_price_usd": {
-                          "type": "number",
-                          "exclusiveMinimum": 0
-                        },
-                        "percent_cheaper": {
-                          "type": "integer",
-                          "exclusiveMinimum": 0,
-                          "maximum": 9007199254740991
-                        },
-                        "checked_on": {
-                          "type": "string",
-                          "format": "date",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-                        }
-                      },
-                      "required": [
-                        "rival",
-                        "rival_price_usd",
-                        "percent_cheaper",
-                        "checked_on"
-                      ],
-                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -1641,35 +1583,6 @@
           "replayed": {
             "type": "boolean",
             "const": true
-          },
-          "rival_comparison": {
-            "type": "object",
-            "properties": {
-              "rival": {
-                "type": "string"
-              },
-              "rival_price_usd": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "percent_cheaper": {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              "checked_on": {
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "rival",
-              "rival_price_usd",
-              "percent_cheaper",
-              "checked_on"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
@@ -1960,35 +1873,6 @@
           "replayed": {
             "type": "boolean",
             "const": true
-          },
-          "rival_comparison": {
-            "type": "object",
-            "properties": {
-              "rival": {
-                "type": "string"
-              },
-              "rival_price_usd": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "percent_cheaper": {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              "checked_on": {
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "rival",
-              "rival_price_usd",
-              "percent_cheaper",
-              "checked_on"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
@@ -2279,35 +2163,6 @@
           "replayed": {
             "type": "boolean",
             "const": true
-          },
-          "rival_comparison": {
-            "type": "object",
-            "properties": {
-              "rival": {
-                "type": "string"
-              },
-              "rival_price_usd": {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              "percent_cheaper": {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              "checked_on": {
-                "type": "string",
-                "format": "date",
-                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-              }
-            },
-            "required": [
-              "rival",
-              "rival_price_usd",
-              "percent_cheaper",
-              "checked_on"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
